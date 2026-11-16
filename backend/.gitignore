@@ -1,0 +1,41 @@
+# ==========================================
+# Peakdoors Backend .gitignore
+# ==========================================
+
+# Dependencies
+node_modules/
+
+# Environment Variables & API Secrets (MongoDB, Twilio, Telegram, etc.)
+.env
+.env.*
+*.env
+!.env.example
+
+# Authentication, JWT Tokens & Cryptographic Keys
+*.pem
+*.key
+*.cert
+*.crt
+jwt_secret*
+*.pfx
+*.p12
+
+# Server Logs & Debug Output
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Database & local backups
+dump/
+*.sqlite
+*.sqlite3
+*.db
+mongod.lock
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

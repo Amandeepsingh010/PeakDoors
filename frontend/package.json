@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test:realtime-reviews": "node test-realtime-reviews.mjs",
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview"
@@ -13,7 +14,8 @@
     "lucide-react": "^1.55.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-router-dom": "^7.18.4"
+    "react-router-dom": "^7.18.4",
+    "socket.io-client": "^4.8.4"
   },
   "devDependencies": {
     "@types/react": "^19.2.18",

@@ -1,7 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ShieldCheck, PhoneCall, ArrowDown, Award, Clock } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import AuthPromptModal from './AuthPromptModal';
 
 const HeroSection = () => {
+  const { isAuthenticated } = useAuth();
+  const [authPromptOpen, setAuthPromptOpen] = useState(false);
+
   return (
     <div className="relative min-h-[640px] lg:min-h-[720px] flex items-center justify-center overflow-hidden bg-slate-950 text-white">
       {/* Background Video (Muted, Auto-looping, Full-width) */}
@@ -28,7 +33,7 @@ const HeroSection = () => {
         {/* Trust Badge */}
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-500/20 border border-brand-400/40 text-brand-300 text-xs sm:text-sm font-semibold mb-6 backdrop-blur-md">
           <Award className="w-4 h-4 text-brand-400" />
-          <span>Squamish's Premier Overhead & Garage Door Specialists</span>
+          <span>Vernon, BC's Premier Overhead & Garage Door Specialists</span>
         </div>
 
         {/* Required Plain White Text Overlaid on Video */}
@@ -44,7 +49,8 @@ const HeroSection = () => {
         {/* Action Buttons */}
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto">
           <a
-            href="#quote-form"
+            href={isAuthenticated ? '#quote-form' : undefined}
+            onClick={!isAuthenticated ? (event) => { event.preventDefault(); setAuthPromptOpen(true); } : undefined}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base font-bold text-white bg-brand-600 hover:bg-brand-500 shadow-xl shadow-brand-600/30 transition-all hover:-translate-y-0.5 active:translate-y-0"
           >
             <span>Get Free Quote Now</span>
@@ -75,6 +81,12 @@ const HeroSection = () => {
           </div>
         </div>
       </div>
+      <AuthPromptModal
+        isOpen={authPromptOpen}
+        onClose={() => setAuthPromptOpen(false)}
+        action="Request a Quote"
+        returnTo="/"
+      />
     </div>
   );
 };

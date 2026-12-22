@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, PhoneCall, ArrowRight, Clock, Sparkles } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import AuthPromptModal from './AuthPromptModal';
 
 const ServiceInquiryCard = ({
   type = 'installation',
@@ -10,6 +12,8 @@ const ServiceInquiryCard = ({
   features,
   buttonText,
 }) => {
+  const { isAuthenticated } = useAuth();
+  const [authPromptOpen, setAuthPromptOpen] = useState(false);
   const isRepair = type === 'repair';
 
   const defaultBadge = isRepair ? 'Fast 24/7 Mobile Dispatch' : 'Free Consultation & Estimate';
@@ -79,13 +83,24 @@ const ServiceInquiryCard = ({
         </div>
 
         <div className="space-y-3">
-          <Link
-            to="/contact-us"
-            className="flex items-center justify-center gap-2 w-full py-3.5 px-6 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow-lg shadow-amber-400/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
-          >
-            <span>{displayButtonText}</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+          {isAuthenticated ? (
+            <Link
+              to="/contact-us"
+              className="flex items-center justify-center gap-2 w-full py-3.5 px-6 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow-lg shadow-amber-400/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            >
+              <span>{displayButtonText}</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setAuthPromptOpen(true)}
+              className="flex items-center justify-center gap-2 w-full py-3.5 px-6 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow-lg shadow-amber-400/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            >
+              <span>{displayButtonText}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          )}
 
           <a
             href="tel:+16048157754"
@@ -97,9 +112,15 @@ const ServiceInquiryCard = ({
         </div>
 
         <p className="text-[11px] text-center text-slate-400 mt-4">
-          Serving Whistler, Squamish, Pemberton & Greater Vancouver
+          Vernon, BC • Serving Lumby, Armstrong, Enderby, Kelowna, Salmon Arm, Peachland, Summerland & nearby cities
         </p>
       </div>
+      <AuthPromptModal
+        isOpen={authPromptOpen}
+        onClose={() => setAuthPromptOpen(false)}
+        action="Request a Quote"
+        returnTo="/contact-us"
+      />
     </div>
   );
 };

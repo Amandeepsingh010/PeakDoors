@@ -5,12 +5,21 @@ import StickyNavbar from './components/StickyNavbar';
 import MainFooter from './components/MainFooter';
 import SubFooter from './components/SubFooter';
 import { PhoneCall } from 'lucide-react';
+import { AuthProvider } from './context/AuthContext';
 
 // Core Pages
 import Home from './pages/Home';
 import AboutUsPage from './pages/AboutUsPage';
 import SuppliersPage from './pages/SuppliersPage';
 import ContactUsPage from './pages/ContactUsPage';
+import ReviewsPage from './pages/ReviewsPage';
+
+// Auth Pages
+import LoginPage from './pages/LoginPage';
+import SignupPage from './pages/SignupPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import ProfilePage from './pages/ProfilePage';
+import AdminDashboardPage from './pages/AdminDashboardPage';
 
 // Installation Pages (Folder: /installation/)
 import GlassDoorInstallation from './pages/installation/GlassDoorInstallation';
@@ -30,63 +39,73 @@ import EmergencyRepair from './pages/services/EmergencyRepair';
 
 function App() {
   return (
-    <Router>
-      <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans antialiased">
-        {/* Persistent 1. Top Header Bar */}
-        <TopHeaderBar />
+    <AuthProvider>
+      <Router>
+        <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans antialiased">
+          {/* Persistent 1. Top Header Bar */}
+          <TopHeaderBar />
 
-        {/* Persistent 2. Sticky Navbar with In-Tab Links */}
-        <StickyNavbar />
+          {/* Persistent 2. Sticky Navbar with In-Tab Links */}
+          <StickyNavbar />
 
-        {/* Dynamic Route Content (Replaces body content while preserving Header/Footer) */}
-        <main className="flex-grow">
-          <Routes>
-            {/* Main Pages */}
-            <Route path="/" element={<Home />} />
-            <Route path="/about-us" element={<AboutUsPage />} />
-            <Route path="/suppliers" element={<SuppliersPage />} />
-            <Route path="/contact-us" element={<ContactUsPage />} />
+          {/* Dynamic Route Content (Replaces body content while preserving Header/Footer) */}
+          <main className="flex-grow">
+            <Routes>
+              {/* Main Pages */}
+              <Route path="/" element={<Home />} />
+              <Route path="/about-us" element={<AboutUsPage />} />
+              <Route path="/suppliers" element={<SuppliersPage />} />
+              <Route path="/contact-us" element={<ContactUsPage />} />
+              <Route path="/reviews" element={<ReviewsPage />} />
 
-            {/* Installation Pages */}
-            <Route path="/installation/glass-doors" element={<GlassDoorInstallation />} />
-            <Route path="/installation/traditional" element={<TraditionalDoors />} />
-            <Route path="/installation/carriage-house" element={<CarriageHouseDoors />} />
-            <Route path="/installation/modern" element={<ModernContemporaryDoors />} />
-            <Route path="/installation/sectional-overhead" element={<SectionalOverheadDoors />} />
-            <Route path="/installation/rolling-steel" element={<RollingSteelDoors />} />
-            <Route path="/installation/fire-rated" element={<FireRatedDoors />} />
+              {/* Auth Pages */}
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/signup" element={<SignupPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/admin/reviews" element={<AdminDashboardPage />} />
 
-            {/* Services & Repair Pages */}
-            <Route path="/services/garage-door-repair" element={<GarageDoorRepair />} />
-            <Route path="/services/cable-replacement" element={<CableReplacement />} />
-            <Route path="/services/spring-replacement" element={<SpringReplacement />} />
-            <Route path="/services/panel-replacement" element={<PanelReplacement />} />
-            <Route path="/services/emergency-repair" element={<EmergencyRepair />} />
+              {/* Installation Pages */}
+              <Route path="/installation/glass-doors" element={<GlassDoorInstallation />} />
+              <Route path="/installation/traditional" element={<TraditionalDoors />} />
+              <Route path="/installation/carriage-house" element={<CarriageHouseDoors />} />
+              <Route path="/installation/modern" element={<ModernContemporaryDoors />} />
+              <Route path="/installation/sectional-overhead" element={<SectionalOverheadDoors />} />
+              <Route path="/installation/rolling-steel" element={<RollingSteelDoors />} />
+              <Route path="/installation/fire-rated" element={<FireRatedDoors />} />
 
-            {/* Fallback to Home */}
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </main>
+              {/* Services & Repair Pages */}
+              <Route path="/services/garage-door-repair" element={<GarageDoorRepair />} />
+              <Route path="/services/cable-replacement" element={<CableReplacement />} />
+              <Route path="/services/spring-replacement" element={<SpringReplacement />} />
+              <Route path="/services/panel-replacement" element={<PanelReplacement />} />
+              <Route path="/services/emergency-repair" element={<EmergencyRepair />} />
 
-        {/* Persistent 3. Main Footer */}
-        <MainFooter />
+              {/* Fallback to Home */}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </main>
 
-        {/* Persistent 4. Sub-footer */}
-        <SubFooter />
+          {/* Persistent 3. Main Footer */}
+          <MainFooter />
 
-        {/* Floating 24/7 Call Button for Mobile Experience */}
-        <div className="fixed bottom-5 right-5 z-40 sm:hidden">
-          <a
-            href="tel:+16048157754"
-            aria-label="Call Peakdoors 24/7 Emergency Line"
-            className="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-bold px-4 py-3 rounded-full shadow-2xl active:scale-95 transition-all border-2 border-white"
-          >
-            <PhoneCall className="w-5 h-5 animate-pulse" />
-            <span className="text-xs">Call 24/7</span>
-          </a>
+          {/* Persistent 4. Sub-footer */}
+          <SubFooter />
+
+          {/* Floating 24/7 Call Button for Mobile Experience */}
+          <div className="fixed bottom-5 right-5 z-40 sm:hidden">
+            <a
+              href="tel:+16048157754"
+              aria-label="Call Peakdoors 24/7 Emergency Line"
+              className="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-bold px-4 py-3 rounded-full shadow-2xl active:scale-95 transition-all border-2 border-white"
+            >
+              <PhoneCall className="w-5 h-5 animate-pulse" />
+              <span className="text-xs">Call 24/7</span>
+            </a>
+          </div>
         </div>
-      </div>
-    </Router>
+      </Router>
+    </AuthProvider>
   );
 }
 

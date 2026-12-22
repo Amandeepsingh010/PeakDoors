@@ -6,7 +6,7 @@ const faqs = [
     id: 1,
     question: 'How quickly can you dispatch a technician for an emergency garage door repair?',
     answer:
-      'We offer 24/7 immediate emergency dispatch throughout Squamish, Whistler, and the Sea-to-Sky region. For urgent issues like vehicles trapped inside, off-track doors, or broken torsion springs, our fully stocked service vans typically arrive within 45 to 90 minutes of your call.',
+      'We offer 24/7 immediate emergency dispatch across Vernon, BC, Lumby, Armstrong, Enderby, Kelowna, Salmon Arm, Peachland, Summerland, and other nearby cities. For urgent issues like vehicles trapped inside, off-track doors, or broken torsion springs, our fully stocked service vans typically arrive within 45 to 90 minutes of your call.',
   },
   {
     id: 2,

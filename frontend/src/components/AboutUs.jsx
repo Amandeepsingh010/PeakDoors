@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, CheckCircle2, ShieldCheck, Award, Users, ArrowRight } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import AuthPromptModal from './AuthPromptModal';
 
 const AboutUs = () => {
+  const { isAuthenticated } = useAuth();
   const [isExpanded, setIsExpanded] = useState(false);
+  const [authPromptOpen, setAuthPromptOpen] = useState(false);
 
   return (
     <section id="about-us" className="py-20 bg-slate-50 relative overflow-hidden">
@@ -86,7 +90,7 @@ const AboutUs = () => {
             {isExpanded && (
               <div className="pt-4 border-t border-slate-200/80 space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed animate-in fade-in slide-in-from-top-3 duration-300">
                 <p>
-                  From our headquarters at Queens Way in Squamish, our fleet covers the entire Sea-to-Sky Corridor, Metro Vancouver, and beyond. Whether you require immediate spring tension balancing, broken cable replacement, or full architectural consultation for modern carriage and full-view glass doors, our certified specialists execute each project with meticulous attention to detail.
+                  From Vernon, BC, our fleet serves Lumby, Armstrong, Enderby, Kelowna, Salmon Arm, Peachland, Summerland, and other nearby cities. Whether you require immediate spring tension balancing, broken cable replacement, or full architectural consultation for modern carriage and full-view glass doors, our certified specialists execute each project with meticulous attention to detail.
                 </p>
                 <p>
                   We partner directly with world-class manufacturers to source cycle-tested torsion springs, heavy-gauge tracks, whisper-quiet belt drive openers, and smart security integrations. Our commitment is simple: prompt response times, total price transparency with zero hidden fees, and enduring reliability you can count on year after year.
@@ -110,7 +114,8 @@ const AboutUs = () => {
               </button>
 
               <a
-                href="#quote-form"
+                href={isAuthenticated ? '#quote-form' : undefined}
+                onClick={!isAuthenticated ? (event) => { event.preventDefault(); setAuthPromptOpen(true); } : undefined}
                 className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-600 hover:text-brand-700 hover:underline"
               >
                 <span>Speak with an expert</span>
@@ -120,6 +125,12 @@ const AboutUs = () => {
           </div>
         </div>
       </div>
+      <AuthPromptModal
+        isOpen={authPromptOpen}
+        onClose={() => setAuthPromptOpen(false)}
+        action="Request a Quote"
+        returnTo="/"
+      />
     </section>
   );
 };

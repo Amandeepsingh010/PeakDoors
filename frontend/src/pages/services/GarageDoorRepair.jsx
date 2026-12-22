@@ -8,7 +8,7 @@ const GarageDoorRepair = () => {
     <div className="bg-slate-50 min-h-screen">
       <Breadcrumb
         title="Garage Door Repair Services"
-        subtitle="Full diagnostic inspections, tune-ups, track alignments, and hardware overhauls across the Sea to Sky Corridor."
+        subtitle="Full diagnostic inspections, tune-ups, track alignments, and hardware overhauls across Vernon, BC, Lumby, Armstrong, Enderby, Kelowna, Salmon Arm, Peachland, Summerland, and nearby cities."
         items={[
           { label: 'Services and Repair', path: '/services/garage-door-repair' },
           { label: 'Garage Door Repair' },

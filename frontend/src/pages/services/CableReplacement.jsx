@@ -55,7 +55,7 @@ const CableReplacement = () => {
                 'Aircraft-grade galvanized 7x19 high-tensile steel cables',
                 'Dual-cable synchronized tension balancing',
                 'Drum & bearing inspection with set-screw calibration',
-                'Fast emergency dispatch across Sea-to-Sky',
+                'Fast emergency dispatch across Vernon & nearby cities',
               ]}
             />
           </div>

@@ -1,12 +1,31 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, Menu, X, ShieldCheck, Wrench, Warehouse } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import AuthPromptModal from './AuthPromptModal';
+import {
+  ChevronDown,
+  Menu,
+  X,
+  ShieldCheck,
+  Wrench,
+  Warehouse,
+  User,
+  LogOut,
+  LayoutDashboard,
+  LogIn,
+  UserPlus,
+} from 'lucide-react';
 
 const StickyNavbar = () => {
+  const { user, isAuthenticated, isAdmin, logout } = useAuth();
+  const navigate = useNavigate();
+
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [installationDropdownOpen, setInstallationDropdownOpen] = useState(false);
   const [servicesDropdownOpen, setServicesDropdownOpen] = useState(false);
+  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const [authPromptOpen, setAuthPromptOpen] = useState(false);
 
   const location = useLocation();
 
@@ -15,12 +34,14 @@ const StickyNavbar = () => {
     setMobileMenuOpen(false);
     setInstallationDropdownOpen(false);
     setServicesDropdownOpen(false);
+    setUserDropdownOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [location.pathname]);
 
   // Close dropdown on click outside
   const installRef = useRef(null);
   const servicesRef = useRef(null);
+  const userRef = useRef(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -38,6 +59,9 @@ const StickyNavbar = () => {
       if (servicesRef.current && !servicesRef.current.contains(event.target)) {
         setServicesDropdownOpen(false);
       }
+      if (userRef.current && !userRef.current.contains(event.target)) {
+        setUserDropdownOpen(false);
+      }
     };
 
     window.addEventListener('scroll', handleScroll);
@@ -51,17 +75,21 @@ const StickyNavbar = () => {
 
   const isActive = (path) => location.pathname === path;
 
+  const handleLogoutClick = () => {
+    logout();
+    navigate('/');
+  };
+
   return (
     <nav
-      className={`sticky top-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? 'bg-white/95 backdrop-blur-md shadow-md py-3 text-slate-800'
-          : 'bg-white py-4 shadow-sm text-slate-800'
-      }`}
+      className={`sticky top-0 z-50 transition-all duration-300 ${isScrolled
+        ? 'bg-white/95 backdrop-blur-md shadow-md py-3 text-slate-800'
+        : 'bg-white py-4 shadow-sm text-slate-800'
+        }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
-          {/* Brand Logo (Links to Home in same tab) */}
+          {/* Brand Logo */}
           <Link to="/" className="flex items-center gap-2 group">
             <div className="w-10 h-10 rounded-lg bg-gradient-to-tr from-brand-700 to-brand-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20 group-hover:scale-105 transition-transform">
               <svg className="w-6 h-6 stroke-current fill-none" viewBox="0 0 24 24" strokeWidth="2">
@@ -78,14 +106,13 @@ const StickyNavbar = () => {
             </div>
           </Link>
 
-          {/* Desktop Navigation Links (Same tab) */}
+          {/* Desktop Navigation Links */}
           <div className="hidden lg:flex items-center space-x-1 xl:space-x-3 text-sm font-semibold text-slate-700">
             {/* Standard Link: Home */}
             <Link
               to="/"
-              className={`px-3 py-2 rounded-md transition-colors ${
-                isActive('/') ? 'text-brand-600 bg-brand-50' : 'hover:text-brand-600 hover:bg-slate-50'
-              }`}
+              className={`px-3 py-2 rounded-md transition-colors ${isActive('/') ? 'text-brand-600 bg-brand-50' : 'hover:text-brand-600 hover:bg-slate-50'
+                }`}
             >
               Home
             </Link>
@@ -96,20 +123,19 @@ const StickyNavbar = () => {
                 onClick={() => {
                   setInstallationDropdownOpen(!installationDropdownOpen);
                   setServicesDropdownOpen(false);
+                  setUserDropdownOpen(false);
                 }}
                 onMouseEnter={() => setInstallationDropdownOpen(true)}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-md transition-colors group ${
-                  location.pathname.startsWith('/installation')
-                    ? 'text-brand-600 bg-brand-50 font-bold'
-                    : 'hover:text-brand-600 hover:bg-slate-50'
-                }`}
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-md transition-colors group ${location.pathname.startsWith('/installation')
+                  ? 'text-brand-600 bg-brand-50 font-bold'
+                  : 'hover:text-brand-600 hover:bg-slate-50'
+                  }`}
                 aria-expanded={installationDropdownOpen}
               >
                 <span>Garage Door Installation</span>
                 <ChevronDown
-                  className={`w-4 h-4 transition-transform duration-200 ${
-                    installationDropdownOpen ? 'rotate-180 text-brand-600' : 'text-slate-400'
-                  }`}
+                  className={`w-4 h-4 transition-transform duration-200 ${installationDropdownOpen ? 'rotate-180 text-brand-600' : 'text-slate-400'
+                    }`}
                 />
               </button>
 
@@ -203,20 +229,19 @@ const StickyNavbar = () => {
                 onClick={() => {
                   setServicesDropdownOpen(!servicesDropdownOpen);
                   setInstallationDropdownOpen(false);
+                  setUserDropdownOpen(false);
                 }}
                 onMouseEnter={() => setServicesDropdownOpen(true)}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-md transition-colors ${
-                  location.pathname.startsWith('/services')
-                    ? 'text-brand-600 bg-brand-50 font-bold'
-                    : 'hover:text-brand-600 hover:bg-slate-50'
-                }`}
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-md transition-colors ${location.pathname.startsWith('/services')
+                  ? 'text-brand-600 bg-brand-50 font-bold'
+                  : 'hover:text-brand-600 hover:bg-slate-50'
+                  }`}
                 aria-expanded={servicesDropdownOpen}
               >
                 <span>Services and Repair</span>
                 <ChevronDown
-                  className={`w-4 h-4 transition-transform duration-200 ${
-                    servicesDropdownOpen ? 'rotate-180 text-brand-600' : 'text-slate-400'
-                  }`}
+                  className={`w-4 h-4 transition-transform duration-200 ${servicesDropdownOpen ? 'rotate-180 text-brand-600' : 'text-slate-400'
+                    }`}
                 />
               </button>
 
@@ -276,12 +301,21 @@ const StickyNavbar = () => {
               )}
             </div>
 
+            {/* Standard Link: Reviews */}
+            <Link
+              to="/reviews"
+              className={`px-3 py-2 rounded-md transition-colors ${
+                isActive('/reviews') ? 'text-brand-600 bg-brand-50 font-bold' : 'hover:text-brand-600 hover:bg-slate-50'
+              }`}
+            >
+              Reviews
+            </Link>
+
             {/* Standard Link: About Us */}
             <Link
               to="/about-us"
-              className={`px-3 py-2 rounded-md transition-colors ${
-                isActive('/about-us') ? 'text-brand-600 bg-brand-50' : 'hover:text-brand-600 hover:bg-slate-50'
-              }`}
+              className={`px-3 py-2 rounded-md transition-colors ${isActive('/about-us') ? 'text-brand-600 bg-brand-50' : 'hover:text-brand-600 hover:bg-slate-50'
+                }`}
             >
               About Us
             </Link>
@@ -289,9 +323,8 @@ const StickyNavbar = () => {
             {/* Standard Link: Suppliers */}
             <Link
               to="/suppliers"
-              className={`px-3 py-2 rounded-md transition-colors ${
-                isActive('/suppliers') ? 'text-brand-600 bg-brand-50' : 'hover:text-brand-600 hover:bg-slate-50'
-              }`}
+              className={`px-3 py-2 rounded-md transition-colors ${isActive('/suppliers') ? 'text-brand-600 bg-brand-50' : 'hover:text-brand-600 hover:bg-slate-50'
+                }`}
             >
               Suppliers
             </Link>
@@ -299,22 +332,110 @@ const StickyNavbar = () => {
             {/* Standard Link: Contact Us */}
             <Link
               to="/contact-us"
-              className={`px-3 py-2 rounded-md transition-colors ${
-                isActive('/contact-us') ? 'text-brand-600 bg-brand-50' : 'hover:text-brand-600 hover:bg-slate-50'
-              }`}
+              className={`px-3 py-2 rounded-md transition-colors ${isActive('/contact-us') ? 'text-brand-600 bg-brand-50' : 'hover:text-brand-600 hover:bg-slate-50'
+                }`}
             >
               Contact Us
             </Link>
           </div>
 
-          {/* Quick CTA Button on desktop */}
+          {/* Right Header Controls (Auth + CTA Button) */}
           <div className="hidden lg:flex items-center gap-3">
-            <Link
-              to="/contact-us"
-              className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-md shadow-brand-600/30 transition-all hover:shadow-lg active:scale-95"
-            >
-              Get Free Estimate
-            </Link>
+            {!isAuthenticated ? (
+              /* Logged-Out Options: Log In / Sign Up */
+              <div className="flex items-center gap-2">
+                <Link
+                  to="/login"
+                  className="px-3 py-2 rounded-lg text-xs font-bold text-slate-700 hover:text-brand-600 hover:bg-slate-50 transition"
+                >
+                  Log In
+                </Link>
+                <Link
+                  to="/signup"
+                  className="px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm transition hover:scale-105 active:scale-95"
+                >
+                  Sign Up
+                </Link>
+              </div>
+            ) : (
+              /* Logged-In User Dropdown */
+              <div className="relative" ref={userRef}>
+                <button
+                  onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-slate-200 hover:border-brand-400 bg-white hover:bg-slate-50 transition shadow-sm"
+                >
+                  <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-brand-600 to-amber-500 text-white font-bold flex items-center justify-center text-xs">
+                    {user?.name?.charAt(0).toUpperCase()}
+                  </div>
+                  <span className="text-xs font-bold text-slate-800 max-w-[100px] truncate">
+                    {user?.name?.split(' ')[0]}
+                  </span>
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                </button>
+
+                {userDropdownOpen && (
+                  <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-white shadow-2xl ring-1 ring-black/5 p-2 z-50 border border-slate-100 animate-in fade-in slide-in-from-top-2 duration-150">
+                    <div className="px-3 py-2.5 border-b border-slate-100">
+                      <div className="text-xs font-bold text-slate-900 truncate">{user?.name}</div>
+                      <div className="text-[11px] text-slate-500 truncate">{user?.email}</div>
+                      <span
+                        className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full mt-1.5 ${
+                          isAdmin ? 'bg-amber-100 text-amber-900' : 'bg-brand-50 text-brand-700'
+                        }`}
+                      >
+                        {isAdmin ? '🛡️ Admin Account' : 'Customer Account'}
+                      </span>
+                    </div>
+
+                    <div className="py-1 text-xs">
+                      <Link
+                        to="/profile"
+                        className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-50 text-slate-700 hover:text-brand-600 font-semibold transition"
+                      >
+                        <User className="w-3.5 h-3.5 text-slate-400" />
+                        <span>My Account & Reviews</span>
+                      </Link>
+
+                      {isAdmin && (
+                        <Link
+                          to="/admin/reviews"
+                          className="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-50/60 hover:bg-amber-100 text-amber-900 font-bold transition"
+                        >
+                          <LayoutDashboard className="w-3.5 h-3.5 text-amber-600" />
+                          <span>Admin Moderation</span>
+                        </Link>
+                      )}
+
+                      <button
+                        onClick={handleLogoutClick}
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-red-50 text-red-600 font-semibold transition mt-1"
+                      >
+                        <LogOut className="w-3.5 h-3.5 text-red-500" />
+                        <span>Sign Out</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Quick CTA Estimate button */}
+            {isAuthenticated ? (
+              <Link
+                to="/contact-us"
+                className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-md shadow-brand-600/30 transition-all hover:shadow-lg active:scale-95"
+              >
+                Get Free Estimate
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setAuthPromptOpen(true)}
+                className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-md shadow-brand-600/30 transition-all hover:shadow-lg active:scale-95"
+              >
+                Get Free Estimate
+              </button>
+            )}
           </div>
 
           {/* Mobile Menu Toggle Button */}
@@ -333,7 +454,45 @@ const StickyNavbar = () => {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-6 space-y-3 shadow-2xl max-h-[85vh] overflow-y-auto">
+        <div className="lg:hidden bg-white border-t border-slate-200 px-4 pt-3 pb-6 space-y-3 animate-in slide-in-from-top-4 duration-200">
+          {/* Mobile Auth Header */}
+          {isAuthenticated ? (
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center text-xs">
+                  {user?.name?.charAt(0).toUpperCase()}
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-slate-900">{user?.name}</div>
+                  <div className="text-[10px] text-slate-500">{user?.email}</div>
+                </div>
+              </div>
+              <button
+                onClick={handleLogoutClick}
+                className="text-xs font-bold text-red-600 p-1.5 rounded-lg hover:bg-red-50"
+              >
+                Logout
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              <Link
+                to="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-center py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-slate-50"
+              >
+                Log In
+              </Link>
+              <Link
+                to="/signup"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-center py-2.5 rounded-xl text-xs font-bold text-slate-950 bg-amber-400"
+              >
+                Sign Up
+              </Link>
+            </div>
+          )}
+
           <Link
             to="/"
             onClick={() => setMobileMenuOpen(false)}
@@ -379,6 +538,34 @@ const StickyNavbar = () => {
           </div>
 
           <Link
+            to="/reviews"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block px-3 py-2 rounded-md text-base font-semibold text-slate-800 hover:bg-slate-100"
+          >
+            Customer Reviews
+          </Link>
+
+          {isAuthenticated && (
+            <Link
+              to="/profile"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-2 rounded-md text-base font-semibold text-brand-700 bg-brand-50"
+            >
+              My Account & Reviews
+            </Link>
+          )}
+
+          {isAdmin && (
+            <Link
+              to="/admin/reviews"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-2 rounded-md text-base font-bold text-amber-900 bg-amber-50"
+            >
+              🛡️ Admin Moderation Dashboard
+            </Link>
+          )}
+
+          <Link
             to="/about-us"
             onClick={() => setMobileMenuOpen(false)}
             className="block px-3 py-2 rounded-md text-base font-semibold text-slate-800 hover:bg-slate-100"
@@ -401,16 +588,35 @@ const StickyNavbar = () => {
           </Link>
 
           <div className="pt-2">
-            <Link
-              to="/contact-us"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block w-full text-center px-4 py-3 rounded-lg font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-md"
-            >
-              Request Free Quote
-            </Link>
+            {isAuthenticated ? (
+              <Link
+                to="/contact-us"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block w-full text-center px-4 py-3 rounded-lg font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-md"
+              >
+                Request Free Quote
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setAuthPromptOpen(true);
+                }}
+                className="block w-full text-center px-4 py-3 rounded-lg font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-md"
+              >
+                Request Free Quote
+              </button>
+            )}
           </div>
         </div>
       )}
+      <AuthPromptModal
+        isOpen={authPromptOpen}
+        onClose={() => setAuthPromptOpen(false)}
+        action="Request a Quote"
+        returnTo="/contact-us"
+      />
     </nav>
   );
 };

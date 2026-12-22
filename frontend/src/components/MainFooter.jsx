@@ -105,13 +105,13 @@ const MainFooter = () => {
               Contact Us
             </h4>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Serving the Sea-to-Sky corridor & Greater Vancouver with 24/7 emergency dispatch.
+              Serving Lumby, Armstrong, Enderby, Kelowna, Salmon Arm, Peachland, Summerland, and other nearby cities with 24/7 emergency dispatch.
             </p>
             <ul className="space-y-3 text-sm">
               <li className="flex items-start gap-3 text-slate-300">
                 <MapPin className="w-5 h-5 text-brand-400 shrink-0 mt-0.5" />
                 <span className="text-xs leading-relaxed">
-                  Sea to Sky Corridor & Greater Vancouver, BC, Canada
+                  Vernon, BC, Canada
                 </span>
               </li>
               <li className="flex items-center gap-3 text-slate-300">
@@ -122,8 +122,8 @@ const MainFooter = () => {
               </li>
               <li className="flex items-center gap-3 text-slate-300">
                 <Mail className="w-4 h-4 text-brand-400 shrink-0" />
-                <a href="mailto:service@peakdoors.ca" className="hover:text-brand-400 transition-colors text-xs font-semibold">
-                  service@peakdoors.ca
+                <a href="mailto:Peakdoors604@gmail.com" className="hover:text-brand-400 transition-colors text-xs font-semibold">
+                  Peakdoors604@gmail.com
                 </a>
               </li>
             </ul>

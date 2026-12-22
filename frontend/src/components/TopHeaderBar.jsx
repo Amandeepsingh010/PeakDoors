@@ -9,7 +9,7 @@ const TopHeaderBar = () => {
         <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-slate-300">
           <div className="flex items-center gap-1.5">
             <MapPin className="w-3.5 h-3.5 text-brand-400 shrink-0" />
-            <span>Squamish & Sea-to-Sky Corridor, BC</span>
+            <span>Vernon, BC</span>
           </div>
           <span className="hidden sm:inline text-slate-600">|</span>
           <div className="flex items-center gap-1.5">

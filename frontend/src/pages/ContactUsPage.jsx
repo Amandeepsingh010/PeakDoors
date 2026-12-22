@@ -32,7 +32,7 @@ const ContactUsPage = () => {
                 +1 (604) 815-7754
               </a>
               <p className="text-xs text-slate-500 mt-1">
-                Toll-free across Sea-to-Sky & Lower Mainland
+                Serving Vernon, BC & nearby cities
               </p>
             </div>
           </div>
@@ -47,10 +47,10 @@ const ContactUsPage = () => {
                 Quotes & Inquiries
               </div>
               <a
-                href="mailto:service@peakdoors.ca"
-                className="text-lg font-bold text-slate-900 hover:text-brand-600 transition-colors block"
+                href="mailto:Peakdoors604@gmail.com"
+                className="text-lg font-bold text-slate-900 hover:text-brand-600 transition-colors block break-all"
               >
-                service@peakdoors.ca
+                Peakdoors604@gmail.com
               </a>
               <p className="text-xs text-slate-500 mt-1">
                 Typical reply in under 30 minutes
@@ -65,13 +65,13 @@ const ContactUsPage = () => {
             </div>
             <div>
               <div className="text-xs font-bold uppercase tracking-wider text-emerald-600 mb-1">
-                Service Corridor
+                Location & Service Area
               </div>
               <div className="text-base font-bold text-slate-900">
-                Whistler • Squamish • Vancouver
+                Vernon, BC
               </div>
               <p className="text-xs text-slate-500 mt-1">
-                Pemberton, Lions Bay, North Shore & Burnaby
+                Serving Lumby, Armstrong, Enderby, Kelowna, Salmon Arm, Peachland, Summerland & other nearby cities
               </p>
             </div>
           </div>
@@ -129,7 +129,7 @@ const ContactUsPage = () => {
                 </div>
 
                 <div className="pt-8 border-t border-slate-700/60 mt-8 text-xs text-slate-400">
-                  Peakdoors Overhead Doors & Repair Ltd. • British Columbia, Canada
+                  Peakdoors Overhead Doors & Repair Ltd. • Vernon, BC, Canada
                 </div>
               </div>
 

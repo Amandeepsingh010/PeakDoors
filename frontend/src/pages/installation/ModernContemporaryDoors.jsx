@@ -25,7 +25,7 @@ const ModernContemporaryDoors = () => {
               Clean Lines Designed to Complement Modern Architecture
             </h2>
             <p className="text-slate-600 leading-relaxed">
-              Elevate your home’s curb appeal with smooth flush steel panels, slimline thermal windows, and contemporary wood-look composite accents tailored for Whistler and Vancouver modern residential architecture.
+              Elevate your home’s curb appeal with smooth flush steel panels, slimline thermal windows, and contemporary wood-look composite accents tailored for Vernon, Kelowna, and surrounding modern residential architecture.
             </p>
 
             <div className="space-y-3 pt-2">

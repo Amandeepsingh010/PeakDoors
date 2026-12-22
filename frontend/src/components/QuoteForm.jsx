@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
 import { Send, CheckCircle2, AlertCircle, Loader2, Sparkles, Phone, User, MapPin, MessageSquare } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import AuthPromptModal from './AuthPromptModal';
 
 const QuoteForm = () => {
+  const { token, isAuthenticated } = useAuth();
+  const [authPromptOpen, setAuthPromptOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -26,6 +30,12 @@ const QuoteForm = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!isAuthenticated || !token) {
+      setAuthPromptOpen(true);
+      return;
+    }
+
     setStatus({ submitting: true, success: false, error: null, responseMsg: '' });
 
     // Client-side quick validation
@@ -45,6 +55,7 @@ const QuoteForm = () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(formData),
       });
@@ -189,7 +200,7 @@ const QuoteForm = () => {
                     required
                     value={formData.city}
                     onChange={handleChange}
-                    placeholder="e.g. Squamish, Whistler, Vancouver"
+                    placeholder="e.g. Vernon, Kelowna, Armstrong, Salmon Arm"
                     className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-slate-800 text-sm bg-slate-50/50 hover:bg-white transition-all"
                   />
                 </div>
@@ -245,6 +256,13 @@ const QuoteForm = () => {
           </form>
         </div>
       </div>
+
+      <AuthPromptModal
+        isOpen={authPromptOpen}
+        onClose={() => setAuthPromptOpen(false)}
+        action="Request a Quote"
+        returnTo="/contact-us"
+      />
     </section>
   );
 };

@@ -8,7 +8,7 @@ const EmergencyRepair = () => {
     <div className="bg-slate-50 min-h-screen">
       <Breadcrumb
         title="24/7 Emergency Garage Door Repair"
-        subtitle="Car trapped inside? Door hanging off the track? Our emergency trucks are dispatched across Whistler and Vancouver 24/7."
+        subtitle="Car trapped inside? Door hanging off the track? Our emergency trucks are dispatched across Vernon, BC, Lumby, Armstrong, Enderby, Kelowna, Salmon Arm, Peachland, Summerland, and nearby cities 24/7."
         items={[
           { label: 'Services and Repair', path: '/services/emergency-repair' },
           { label: 'Emergency Repair' },
@@ -50,7 +50,7 @@ const EmergencyRepair = () => {
               Door Jammed Open in the Cold? We Secure Your Property Fast.
             </h2>
             <p className="text-slate-600 leading-relaxed">
-              Garage door failures don't stick to business hours. Whether it’s late at night before an early morning flight or a freezing winter blizzard in Whistler, our emergency on-call technicians carry everything required to safely secure and repair your door.
+              Garage door failures don't stick to business hours. Whether it’s late at night before an early morning flight or a freezing winter blizzard in Vernon or nearby cities, our emergency on-call technicians carry everything required to safely secure and repair your door.
             </p>
 
             <div className="space-y-3 pt-2">

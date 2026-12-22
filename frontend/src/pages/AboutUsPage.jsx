@@ -30,7 +30,7 @@ const AboutUsPage = () => {
               Why Homeowners & Contractors Trust Peakdoors
             </h2>
             <p className="text-slate-600 mt-3 text-sm sm:text-base">
-              With decades of collective experience throughout the Sea-to-Sky corridor and Greater Vancouver, our certified technicians treat every door like it's protecting our own home.
+              With decades of collective experience in Vernon, BC and serving Lumby, Armstrong, Enderby, Kelowna, Salmon Arm, Peachland, Summerland, and nearby cities, our certified technicians treat every door like it's protecting our own home.
             </p>
           </div>
 

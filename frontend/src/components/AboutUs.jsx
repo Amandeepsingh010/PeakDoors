@@ -1,12 +1,8 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, CheckCircle2, ShieldCheck, Award, Users, ArrowRight } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import AuthPromptModal from './AuthPromptModal';
 
 const AboutUs = () => {
-  const { isAuthenticated } = useAuth();
   const [isExpanded, setIsExpanded] = useState(false);
-  const [authPromptOpen, setAuthPromptOpen] = useState(false);
 
   return (
     <section id="about-us" className="py-20 bg-slate-50 relative overflow-hidden">
@@ -114,8 +110,7 @@ const AboutUs = () => {
               </button>
 
               <a
-                href={isAuthenticated ? '#quote-form' : undefined}
-                onClick={!isAuthenticated ? (event) => { event.preventDefault(); setAuthPromptOpen(true); } : undefined}
+                href="#quote-form"
                 className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-600 hover:text-brand-700 hover:underline"
               >
                 <span>Speak with an expert</span>
@@ -125,12 +120,6 @@ const AboutUs = () => {
           </div>
         </div>
       </div>
-      <AuthPromptModal
-        isOpen={authPromptOpen}
-        onClose={() => setAuthPromptOpen(false)}
-        action="Request a Quote"
-        returnTo="/"
-      />
     </section>
   );
 };

@@ -1,7 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ArrowRight, Wrench, Shield, Zap, Sparkles, AlertTriangle } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import AuthPromptModal from './AuthPromptModal';
 
 const services = [
   {
@@ -62,9 +60,6 @@ const services = [
 ];
 
 const OurServicesGallery = () => {
-  const { isAuthenticated } = useAuth();
-  const [authPromptOpen, setAuthPromptOpen] = useState(false);
-
   return (
     <section id="services-gallery" className="py-20 bg-white relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -119,8 +114,7 @@ const OurServicesGallery = () => {
                   </div>
 
                   <a
-                    href={isAuthenticated ? '#quote-form' : undefined}
-                    onClick={!isAuthenticated ? (event) => { event.preventDefault(); setAuthPromptOpen(true); } : undefined}
+                    href="#quote-form"
                     className="inline-flex items-center justify-between text-sm font-bold text-brand-600 hover:text-brand-700 pt-3 border-t border-slate-200 group-hover:border-brand-200"
                   >
                     <span>Request Free Estimate</span>
@@ -167,8 +161,7 @@ const OurServicesGallery = () => {
                   </div>
 
                   <a
-                    href={isAuthenticated ? '#quote-form' : undefined}
-                    onClick={!isAuthenticated ? (event) => { event.preventDefault(); setAuthPromptOpen(true); } : undefined}
+                    href="#quote-form"
                     className="inline-flex items-center justify-between text-sm font-bold text-brand-600 hover:text-brand-700 pt-3 border-t border-slate-200 group-hover:border-brand-200"
                   >
                     <span>Request Free Estimate</span>
@@ -180,12 +173,6 @@ const OurServicesGallery = () => {
           })}
         </div>
       </div>
-      <AuthPromptModal
-        isOpen={authPromptOpen}
-        onClose={() => setAuthPromptOpen(false)}
-        action="Request a Quote"
-        returnTo="/"
-      />
     </section>
   );
 };

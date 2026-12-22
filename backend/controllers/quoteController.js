@@ -54,14 +54,20 @@ export const createQuote = async (req, res) => {
         ipAddress: req.ip || req.headers['x-forwarded-for'] || null,
       });
 
-      // Send instant notifications asynchronously to owner's phone (SMS / Telegram)
+      // Send SMS asynchronously (non-blocking), and await Telegram so delivery completes before response ends
       sendNewQuoteSMSNotification(leadPayload).catch((err) => console.error('SMS notification error:', err));
-      sendTelegramNotification(leadPayload).catch((err) => console.error('Telegram notification error:', err));
+      const telegramResult = await sendTelegramNotification(leadPayload).catch((err) => {
+        console.error('Telegram notification error:', err);
+        return { success: false, error: err.message };
+      });
 
       return res.status(201).json({
         success: true,
         message: 'Thank you! Your quote request has been received. Our team will contact you shortly.',
         data: quote,
+        notifications: {
+          telegram: telegramResult,
+        },
         storage: 'mongodb',
       });
     } else {
@@ -78,14 +84,20 @@ export const createQuote = async (req, res) => {
       };
       memoryQuotes.unshift(fallbackQuote);
 
-      // Send instant notifications asynchronously to owner's phone (SMS / Telegram)
+      // Send SMS asynchronously (non-blocking), and await Telegram so delivery completes before response ends
       sendNewQuoteSMSNotification(leadPayload).catch((err) => console.error('SMS notification error:', err));
-      sendTelegramNotification(leadPayload).catch((err) => console.error('Telegram notification error:', err));
+      const telegramResult = await sendTelegramNotification(leadPayload).catch((err) => {
+        console.error('Telegram notification error:', err);
+        return { success: false, error: err.message };
+      });
 
       return res.status(201).json({
         success: true,
         message: 'Thank you! Your quote request has been recorded. Our team will contact you shortly.',
         data: fallbackQuote,
+        notifications: {
+          telegram: telegramResult,
+        },
         storage: 'in-memory-fallback (MongoDB offline)',
       });
     }

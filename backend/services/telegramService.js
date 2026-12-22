@@ -14,8 +14,8 @@ dotenv.config({ path: path.resolve(__dirname, '../.env') });
  * 100% Free, no carrier limitations, instant push notifications.
  */
 export const sendTelegramNotification = async (quoteData) => {
-  const botToken = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
+  const botToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
 
   if (!botToken || !chatId) {
     console.warn(
@@ -27,49 +27,44 @@ export const sendTelegramNotification = async (quoteData) => {
     };
   }
 
-  const messageText = `🚨 <b>NEW PEAKDOORS LEAD!</b>
+  const telHref = sanitizeTelHref(quoteData.phone);
+  const displayPhone = escapeHtml(quoteData.phone);
+  const formattedPhone = telHref
+    ? `<a href="tel:${telHref}">${displayPhone}</a>`
+    : displayPhone;
+
+  const htmlMessage = `🚨 <b>NEW PEAKDOORS LEAD!</b>
 
 👤 <b>Name:</b> ${escapeHtml(quoteData.name)}
-📞 <b>Phone:</b> <a href="tel:${escapeHtml(quoteData.phone)}">${escapeHtml(quoteData.phone)}</a>
+📞 <b>Phone:</b> ${formattedPhone}
 📍 <b>City:</b> ${escapeHtml(quoteData.city)}
 💬 <b>Message:</b>
 <i>"${escapeHtml(quoteData.message)}"</i>
 
 ⏰ <b>Time:</b> ${new Date().toLocaleString()}`;
 
-  try {
-    const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: messageText,
-        parse_mode: 'HTML',
-        disable_web_page_preview: true,
-      }),
-    });
+  const plainMessage = `🚨 NEW PEAKDOORS LEAD!
 
-    const data = await response.json();
+👤 Name: ${quoteData.name || ''}
+📞 Phone: ${quoteData.phone || ''}
+📍 City: ${quoteData.city || ''}
+💬 Message:
+"${quoteData.message || ''}"
 
-    if (data.ok) {
-      console.log(`✅ [Telegram] Alert sent to owner's phone! Message ID: ${data.result.message_id}`);
-      return { success: true, messageId: data.result.message_id };
-    } else {
-      console.error('❌ [Telegram] API Error:', data.description);
-      return { success: false, error: data.description };
-    }
-  } catch (error) {
-    console.error('❌ [Telegram] Network Error:', error.message);
-    return { success: false, error: error.message };
-  }
+⏰ Time: ${new Date().toLocaleString()}`;
+
+  return sendTelegramMessage({
+    botToken,
+    chatId,
+    htmlMessage,
+    plainMessage,
+    label: 'Lead',
+  });
 };
 
 export const sendReviewTelegramNotification = async (reviewData) => {
-  const botToken = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
+  const botToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
 
   if (!botToken || !chatId) {
     console.warn(
@@ -82,7 +77,7 @@ export const sendReviewTelegramNotification = async (reviewData) => {
   }
 
   const stars = '⭐'.repeat(Math.min(5, Math.max(1, Number(reviewData.rating) || 5)));
-  const messageText = `🌟 <b>NEW PEAKDOORS REVIEW!</b>
+  const htmlMessage = `🌟 <b>NEW PEAKDOORS REVIEW!</b>
 
 👤 <b>Customer:</b> ${escapeHtml(reviewData.name)}
 ${stars}
@@ -94,37 +89,112 @@ ${stars}
 
 ⏰ <b>Time:</b> ${new Date().toLocaleString()}`;
 
-  try {
-    const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: messageText,
-        parse_mode: 'HTML',
-        disable_web_page_preview: true,
-      }),
-    });
+  const plainMessage = `🌟 NEW PEAKDOORS REVIEW!
 
-    const data = await response.json();
+👤 Customer: ${reviewData.name || ''}
+${stars}
+📝 Title: ${reviewData.title || ''}
+🔧 Service: ${reviewData.serviceType || ''}
+📍 Location: ${reviewData.location || ''}
+💬 Review:
+"${reviewData.comment || ''}"
 
-    if (data.ok) {
-      console.log(`✅ [Telegram] Review alert sent! Message ID: ${data.result.message_id}`);
-      return { success: true, messageId: data.result.message_id };
-    }
+⏰ Time: ${new Date().toLocaleString()}`;
 
-    console.error('❌ [Telegram] Review API Error:', data.description);
-    return { success: false, error: data.description };
-  } catch (error) {
-    console.error('❌ [Telegram] Review network error:', error.message);
-    return { success: false, error: error.message };
-  }
+  return sendTelegramMessage({
+    botToken,
+    chatId,
+    htmlMessage,
+    plainMessage,
+    label: 'Review',
+  });
 };
+
+async function sendTelegramMessage({ botToken, chatId, htmlMessage, plainMessage, label }) {
+  const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
+  const maxAttempts = 2;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: htmlMessage,
+          parse_mode: 'HTML',
+          disable_web_page_preview: true,
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+
+      const data = await response.json();
+
+      if (data.ok) {
+        console.log(`✅ [Telegram] ${label} alert sent to owner's phone! Message ID: ${data.result.message_id}`);
+        return { success: true, messageId: data.result.message_id };
+      }
+
+      // If Telegram rejects HTML formatting, retry immediately as plain text
+      if (
+        typeof data.description === 'string' &&
+        data.description.toLowerCase().includes("can't parse entities")
+      ) {
+        console.warn(`⚠️  [Telegram] ${label} HTML parse failed (${data.description}). Retrying as plain text...`);
+        const fallbackResponse = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: plainMessage,
+            disable_web_page_preview: true,
+          }),
+          signal: AbortSignal.timeout(10000),
+        });
+        const fallbackData = await fallbackResponse.json();
+        if (fallbackData.ok) {
+          console.log(`✅ [Telegram] ${label} plain-text alert sent! Message ID: ${fallbackData.result.message_id}`);
+          return { success: true, messageId: fallbackData.result.message_id, fallbackPlainText: true };
+        }
+        console.error(`❌ [Telegram] ${label} Plain-text Fallback Error:`, fallbackData.description);
+        return { success: false, error: fallbackData.description };
+      }
+
+      // Retry once on transient 5xx responses
+      if (response.status >= 500 && attempt < maxAttempts) {
+        console.warn(`⚠️  [Telegram] ${label} transient API error (${response.status}), retrying...`);
+        continue;
+      }
+
+      console.error(`❌ [Telegram] ${label} API Error:`, data.description);
+      return { success: false, error: data.description };
+    } catch (error) {
+      if (attempt < maxAttempts) {
+        console.warn(`⚠️  [Telegram] ${label} network error on attempt ${attempt} (${error.message}), retrying...`);
+        continue;
+      }
+      console.error(`❌ [Telegram] ${label} Network Error:`, error.message);
+      return { success: false, error: error.message };
+    }
+  }
+}
+
+function sanitizeTelHref(phone) {
+  if (!phone) return '';
+  const cleaned = String(phone).trim().replace(/[^\d+]/g, '');
+  // Keep a leading '+' only if present
+  return cleaned.startsWith('+')
+    ? `+${cleaned.slice(1).replace(/\+/g, '')}`
+    : cleaned.replace(/\+/g, '');
+}
 
 function escapeHtml(text) {
   if (!text) return '';
   return String(text)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }

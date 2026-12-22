@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import AuthPromptModal from './AuthPromptModal';
 import {
   ChevronDown,
   Menu,
@@ -25,7 +24,6 @@ const StickyNavbar = () => {
   const [installationDropdownOpen, setInstallationDropdownOpen] = useState(false);
   const [servicesDropdownOpen, setServicesDropdownOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
-  const [authPromptOpen, setAuthPromptOpen] = useState(false);
 
   const location = useLocation();
 
@@ -420,22 +418,12 @@ const StickyNavbar = () => {
             )}
 
             {/* Quick CTA Estimate button */}
-            {isAuthenticated ? (
-              <Link
-                to="/contact-us"
-                className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-md shadow-brand-600/30 transition-all hover:shadow-lg active:scale-95"
-              >
-                Get Free Estimate
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setAuthPromptOpen(true)}
-                className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-md shadow-brand-600/30 transition-all hover:shadow-lg active:scale-95"
-              >
-                Get Free Estimate
-              </button>
-            )}
+            <Link
+              to="/contact-us"
+              className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-md shadow-brand-600/30 transition-all hover:shadow-lg active:scale-95"
+            >
+              Get Free Estimate
+            </Link>
           </div>
 
           {/* Mobile Menu Toggle Button */}
@@ -588,35 +576,16 @@ const StickyNavbar = () => {
           </Link>
 
           <div className="pt-2">
-            {isAuthenticated ? (
-              <Link
-                to="/contact-us"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block w-full text-center px-4 py-3 rounded-lg font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-md"
-              >
-                Request Free Quote
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setAuthPromptOpen(true);
-                }}
-                className="block w-full text-center px-4 py-3 rounded-lg font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-md"
-              >
-                Request Free Quote
-              </button>
-            )}
+            <Link
+              to="/contact-us"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block w-full text-center px-4 py-3 rounded-lg font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-md"
+            >
+              Request Free Quote
+            </Link>
           </div>
         </div>
       )}
-      <AuthPromptModal
-        isOpen={authPromptOpen}
-        onClose={() => setAuthPromptOpen(false)}
-        action="Request a Quote"
-        returnTo="/contact-us"
-      />
     </nav>
   );
 };

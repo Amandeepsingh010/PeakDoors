@@ -1,13 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import AuthPromptModal from './AuthPromptModal';
 
 const CallToActionBanner = () => {
-  const { isAuthenticated } = useAuth();
-  const [authPromptOpen, setAuthPromptOpen] = useState(false);
-
   return (
     <section className="bg-gradient-to-r from-brand-900 via-brand-800 to-slate-900 py-12 sm:py-16 border-y border-brand-700/40 relative overflow-hidden">
       {/* Background radial highlight */}
@@ -31,33 +26,16 @@ const CallToActionBanner = () => {
 
           {/* Right Side Required Button Redirecting to Contact Form */}
           <div className="shrink-0">
-            {isAuthenticated ? (
-              <Link
-                to="/contact-us"
-                className="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl text-base font-bold text-slate-900 bg-amber-400 hover:bg-amber-300 active:bg-amber-500 shadow-xl shadow-amber-500/20 transition-all hover:scale-105 active:scale-100"
-              >
-                <span>Request a Quote</span>
-                <ArrowRight className="w-5 h-5 text-slate-900" />
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setAuthPromptOpen(true)}
-                className="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl text-base font-bold text-slate-900 bg-amber-400 hover:bg-amber-300 active:bg-amber-500 shadow-xl shadow-amber-500/20 transition-all hover:scale-105 active:scale-100"
-              >
-                <span>Request a Quote</span>
-                <ArrowRight className="w-5 h-5 text-slate-900" />
-              </button>
-            )}
+            <Link
+              to="/contact-us"
+              className="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl text-base font-bold text-slate-900 bg-amber-400 hover:bg-amber-300 active:bg-amber-500 shadow-xl shadow-amber-500/20 transition-all hover:scale-105 active:scale-100"
+            >
+              <span>Request a Quote</span>
+              <ArrowRight className="w-5 h-5 text-slate-900" />
+            </Link>
           </div>
         </div>
       </div>
-      <AuthPromptModal
-        isOpen={authPromptOpen}
-        onClose={() => setAuthPromptOpen(false)}
-        action="Request a Quote"
-        returnTo="/contact-us"
-      />
     </section>
   );
 };

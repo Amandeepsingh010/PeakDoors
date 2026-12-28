@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 
 const SubFooter = () => {
   return (
@@ -22,6 +23,10 @@ const SubFooter = () => {
           <a href="#" className="hover:text-white transition-colors">
             Disclaimer
           </a>
+          <span className="text-slate-600">|</span>
+          <Link to="/owner/dashboard" className="hover:text-white transition-colors">
+            Owner Portal
+          </Link>
         </div>
       </div>
     </div>

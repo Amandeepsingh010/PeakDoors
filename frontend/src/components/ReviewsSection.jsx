@@ -24,7 +24,7 @@ const ReviewsSection = () => {
 
   const [reviews, setReviews] = useState([]);
   const [stats, setStats] = useState({
-    averageRating: 5.0,
+    averageRating: 0,
     totalReviews: 0,
     breakdown: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
   });
@@ -123,7 +123,23 @@ const ReviewsSection = () => {
       }, 7000);
     });
 
-    // Listen for real-time review deletions (customer or admin)
+    // Listen for real-time review edits by owner
+    socket.on('reviewUpdated', (updatedReview) => {
+      setReviews((prev) => {
+        const updated = prev.map((r) => (r._id === updatedReview._id ? updatedReview : r));
+        const sum = updated.reduce((acc, r) => acc + (Number(r.rating) || 5), 0);
+        const avg = updated.length > 0 ? Number((sum / updated.length).toFixed(1)) : 0;
+        const breakdown = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+        updated.forEach((r) => {
+          const star = Math.min(5, Math.max(1, Math.round(Number(r.rating) || 5)));
+          breakdown[star] = (breakdown[star] || 0) + 1;
+        });
+        setStats({ averageRating: avg, totalReviews: updated.length, breakdown });
+        return updated;
+      });
+    });
+
+    // Listen for real-time review deletions (owner)
     socket.on('reviewDeleted', ({ reviewId }) => {
       setReviews((prev) => {
         const updated = prev.filter((r) => r._id !== reviewId);
@@ -131,7 +147,7 @@ const ReviewsSection = () => {
         // Recalculate stats
         if (updated.length === 0) {
           setStats({
-            averageRating: 5.0,
+            averageRating: 0,
             totalReviews: 0,
             breakdown: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
           });
@@ -443,8 +459,7 @@ const ReviewsSection = () => {
             {visibleReviews.map((review) => {
               const isJustAdded = newReviewIds.has(review._id);
               const authorName = review.userId?.name || review.name || 'Verified Customer';
-              const isAuthor = user && (review.userId?._id === user._id || review.userId === user._id);
-              const canDelete = isAuthor || isAdmin;
+              const canDelete = isAdmin;
 
               return (
                 <div
@@ -485,7 +500,7 @@ const ReviewsSection = () => {
                           </span>
                         )}
 
-                        {/* Delete Button (Owner or Admin only) */}
+                        {/* Delete Button (Owner only) */}
                         {canDelete && (
                           <div className="relative">
                             {deleteConfirmId === review._id ? (
@@ -508,7 +523,7 @@ const ReviewsSection = () => {
                               <button
                                 onClick={() => setDeleteConfirmId(review._id)}
                                 className="text-slate-400 hover:text-red-600 p-1 rounded-md hover:bg-red-50 transition"
-                                title={isAdmin ? 'Admin: Delete any review' : 'Delete your review'}
+                                title="Owner: Delete review permanently"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>

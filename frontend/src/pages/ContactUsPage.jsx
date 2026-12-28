@@ -2,38 +2,44 @@ import React from 'react';
 import Breadcrumb from '../components/Breadcrumb';
 import QuoteForm from '../components/QuoteForm';
 import { Phone, Mail, MapPin, Clock, ShieldCheck, Zap } from 'lucide-react';
+import { useSiteSettings, toTelHref } from '../context/SiteSettingsContext';
 
 const ContactUsPage = () => {
+  const { settings } = useSiteSettings();
+
   return (
     <div className="bg-slate-50 min-h-screen">
       {/* Breadcrumb Navigation Banner */}
       <Breadcrumb
         title="Contact Peakdoors"
-        subtitle="Speak directly with our local garage door specialists. We're on standby 24/7 for emergency repairs and free installation estimates."
+        subtitle="Speak directly with our local garage door specialists. We're on standby for emergency repairs and free installation estimates."
         items={[{ label: 'Contact Us' }]}
       />
 
       {/* Contact Quick Info Cards */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Card 1: Emergency & Phone */}
+          {/* Card 1: Emergency & Normal Phone */}
           <div className="bg-white rounded-2xl p-6 shadow-xl border border-slate-100 flex items-start gap-4 hover:-translate-y-1 transition-transform">
             <div className="w-12 h-12 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0">
               <Phone className="w-6 h-6 animate-pulse" />
             </div>
             <div>
               <div className="text-xs font-bold uppercase tracking-wider text-red-600 mb-1">
-                24/7 Emergency & Dispatch
+                {settings.emergencyHours}
               </div>
               <a
-                href="tel:+16048157754"
+                href={toTelHref(settings.emergencyPhone)}
                 className="text-xl font-black text-slate-900 hover:text-brand-600 transition-colors block"
               >
-                +1 (604) 815-7754
+                {settings.emergencyPhone}
               </a>
-              <p className="text-xs text-slate-500 mt-1">
-                Serving Vernon, BC & nearby cities
-              </p>
+              <a
+                href={toTelHref(settings.normalPhone)}
+                className="text-xs font-semibold text-slate-600 hover:text-brand-600 transition-colors block mt-1"
+              >
+                Office Line: {settings.normalPhone}
+              </a>
             </div>
           </div>
 
@@ -44,13 +50,13 @@ const ContactUsPage = () => {
             </div>
             <div>
               <div className="text-xs font-bold uppercase tracking-wider text-brand-600 mb-1">
-                Quotes & Inquiries
+                Quotes &amp; Inquiries
               </div>
               <a
-                href="mailto:Peakdoors604@gmail.com"
+                href={`mailto:${settings.email}`}
                 className="text-lg font-bold text-slate-900 hover:text-brand-600 transition-colors block break-all"
               >
-                Peakdoors604@gmail.com
+                {settings.email}
               </a>
               <p className="text-xs text-slate-500 mt-1">
                 Typical reply in under 30 minutes
@@ -65,13 +71,13 @@ const ContactUsPage = () => {
             </div>
             <div>
               <div className="text-xs font-bold uppercase tracking-wider text-emerald-600 mb-1">
-                Location & Service Area
+                Location &amp; Service Area
               </div>
               <div className="text-base font-bold text-slate-900">
-                Vernon, BC
+                {settings.location}
               </div>
               <p className="text-xs text-slate-500 mt-1">
-                Serving Lumby, Armstrong, Enderby, Kelowna, Salmon Arm, Peachland, Summerland & other nearby cities
+                {settings.serviceArea}
               </p>
             </div>
           </div>
@@ -100,9 +106,16 @@ const ContactUsPage = () => {
                     <div className="flex items-start gap-3">
                       <Clock className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
                       <div>
-                        <div className="text-sm font-bold text-white">Regular Operating Hours</div>
-                        <div className="text-xs text-slate-300">Mon - Sat: 7:00 AM – 8:00 PM</div>
-                        <div className="text-xs text-amber-400 font-semibold mt-0.5">Emergency Dispatch: 24/7 Open</div>
+                        <div className="text-sm font-bold text-white">Operating Hours &amp; Holidays</div>
+                        <div className="text-xs text-slate-300">{settings.openingHours}</div>
+                        <div className="text-xs text-amber-400 font-semibold mt-0.5">
+                          {settings.emergencyHours}
+                        </div>
+                        {settings.holidays && (
+                          <div className="text-xs text-emerald-300 mt-1">
+                            Holidays: {settings.holidays}
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -129,7 +142,7 @@ const ContactUsPage = () => {
                 </div>
 
                 <div className="pt-8 border-t border-slate-700/60 mt-8 text-xs text-slate-400">
-                  Peakdoors Overhead Doors & Repair Ltd. • Vernon, BC, Canada
+                  Peakdoors Overhead Doors &amp; Repair Ltd. • {settings.location}
                 </div>
               </div>
 

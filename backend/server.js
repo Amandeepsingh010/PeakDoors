@@ -13,6 +13,7 @@ import authRoutes from './routes/authRoutes.js';
 import quoteRoutes from './routes/quoteRoutes.js';
 import reviewRoutes from './routes/reviewRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import settingsRoutes from './routes/settingsRoutes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -64,6 +65,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/quotes', quoteRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/settings', settingsRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
@@ -75,6 +77,9 @@ app.get('/api/health', (req, res) => {
       configured: Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID),
       hasToken: Boolean(process.env.TELEGRAM_BOT_TOKEN),
       chatId: process.env.TELEGRAM_CHAT_ID || null,
+    },
+    ownerSignup: {
+      configured: Boolean(process.env.OWNER_SECRET_CODE?.trim()),
     },
     socketio: {
       activeConnections: io.engine.clientsCount,

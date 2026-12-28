@@ -29,10 +29,12 @@ export const AuthProvider = ({ children }) => {
         if (response.ok) {
           const data = await response.json();
           setUser(data.user);
+          localStorage.setItem('peakdoors_user', JSON.stringify(data.user));
           setToken(storedToken);
         } else {
           // Token is invalid or expired
           localStorage.removeItem('peakdoors_token');
+          localStorage.removeItem('peakdoors_user');
           setUser(null);
           setToken(null);
         }
@@ -103,6 +105,30 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
+  // Register owner action (requires valid OWNER_SECRET_CODE)
+  const registerOwner = async (name, email, password, confirmPassword, ownerCode) => {
+    const response = await fetch(`${apiUrl}/auth/register-owner`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ name, email, password, confirmPassword, ownerCode }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Owner registration failed.');
+    }
+
+    localStorage.setItem('peakdoors_token', data.token);
+    localStorage.setItem('peakdoors_user', JSON.stringify(data.user));
+    setToken(data.token);
+    setUser(data.user);
+
+    return data;
+  };
+
   // Logout action
   const logout = () => {
     localStorage.removeItem('peakdoors_token');
@@ -142,16 +168,33 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
+  // Sync updated session after owner edits their profile
+  const syncSession = (newToken, newUser) => {
+    if (newToken) {
+      localStorage.setItem('peakdoors_token', newToken);
+      setToken(newToken);
+    }
+    if (newUser) {
+      localStorage.setItem('peakdoors_user', JSON.stringify(newUser));
+      setUser(newUser);
+    }
+  };
+
+  const isOwnerAccount = user?.role === 'owner' || user?.accountType === 'owner';
+
   const value = {
     user,
     token,
     loading,
     isAuthenticated: Boolean(user),
-    isAdmin: user?.role === 'admin',
+    isAdmin: isOwnerAccount,
+    isOwner: isOwnerAccount,
     login,
     register,
+    registerOwner,
     logout,
     updateProfile,
+    syncSession,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

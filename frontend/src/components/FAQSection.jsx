@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown, HelpCircle, PhoneCall } from 'lucide-react';
+import { useSiteSettings, toTelHref } from '../context/SiteSettingsContext';
 
 const faqs = [
   {
@@ -35,6 +36,7 @@ const faqs = [
 ];
 
 const FAQSection = () => {
+  const { settings } = useSiteSettings();
   const [openIndex, setOpenIndex] = useState(0); // First FAQ open by default
 
   const toggleFAQ = (index) => {
@@ -108,11 +110,11 @@ const FAQSection = () => {
             <p className="text-sm text-slate-300 mt-1">Our certified technicians are ready to assist you right now.</p>
           </div>
           <a
-            href="tel:+16048157754"
+            href={toTelHref(settings.emergencyPhone)}
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-bold shadow-md transition-all shrink-0"
           >
             <PhoneCall className="w-4 h-4" />
-            <span>Call +1-604-815-7754</span>
+            <span>Call {settings.emergencyPhone}</span>
           </a>
         </div>
       </div>

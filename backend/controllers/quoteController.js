@@ -6,6 +6,15 @@ import { sendTelegramNotification } from '../services/telegramService.js';
 // Fallback in-memory store if MongoDB instance is not locally running
 const memoryQuotes = [];
 
+export const getMemoryQuotes = () => memoryQuotes;
+
+export const removeMemoryQuote = (id) => {
+  const index = memoryQuotes.findIndex((q) => q._id === id);
+  if (index === -1) return null;
+  const [removed] = memoryQuotes.splice(index, 1);
+  return removed;
+};
+
 export const createQuote = async (req, res) => {
   try {
     const { name, phone, city, message } = req.body;
@@ -160,5 +169,64 @@ export const getQuoteById = async (req, res) => {
     return res.status(200).json({ success: true, data: found });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const deleteQuote = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const isDbConnected = mongoose.connection.readyState === 1;
+
+    if (isDbConnected && mongoose.isValidObjectId(id)) {
+      const deleted = await Quote.findByIdAndDelete(id);
+      if (!deleted) {
+        return res.status(404).json({
+          success: false,
+          message: 'Quote not found.',
+        });
+      }
+
+      const io = req.app.get('io');
+      if (io) {
+        io.emit('quoteDeleted', { quoteId: id, adminAction: true });
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: 'Quote has been permanently deleted from the database.',
+        quoteId: id,
+      });
+    }
+
+    const removed = removeMemoryQuote(id);
+    if (!removed) {
+      if (isDbConnected) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid quote ID.',
+        });
+      }
+      return res.status(404).json({
+        success: false,
+        message: 'Quote not found.',
+      });
+    }
+
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('quoteDeleted', { quoteId: id, adminAction: true });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Quote has been permanently deleted.',
+      quoteId: id,
+    });
+  } catch (error) {
+    console.error('Error deleting quote:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to delete quote.',
+    });
   }
 };

@@ -1,8 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, MapPin, Phone } from 'lucide-react';
+import { Mail, MapPin, Phone, Clock } from 'lucide-react';
+import { useSiteSettings, toTelHref } from '../context/SiteSettingsContext';
 
 const MainFooter = () => {
+  const { settings } = useSiteSettings();
   return (
     <footer className="bg-slate-900 text-slate-300 pt-16 pb-12 border-t border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -105,26 +107,40 @@ const MainFooter = () => {
               Contact Us
             </h4>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Serving Lumby, Armstrong, Enderby, Kelowna, Salmon Arm, Peachland, Summerland, and other nearby cities with 24/7 emergency dispatch.
+              {settings.serviceArea}
             </p>
             <ul className="space-y-3 text-sm">
               <li className="flex items-start gap-3 text-slate-300">
                 <MapPin className="w-5 h-5 text-brand-400 shrink-0 mt-0.5" />
                 <span className="text-xs leading-relaxed">
-                  Vernon, BC, Canada
+                  {settings.location}
                 </span>
               </li>
-              <li className="flex items-center gap-3 text-slate-300">
-                <Phone className="w-4 h-4 text-brand-400 shrink-0" />
-                <a href="tel:+16048157754" className="hover:text-brand-400 transition-colors text-xs font-semibold">
-                  +1 (604) 815-7754
-                </a>
+              <li className="flex items-start gap-3 text-slate-300">
+                <Phone className="w-4 h-4 text-brand-400 shrink-0 mt-0.5" />
+                <div className="flex flex-col gap-1 text-xs font-semibold">
+                  <a href={toTelHref(settings.emergencyPhone)} className="hover:text-brand-400 transition-colors">
+                    Emergency: {settings.emergencyPhone}
+                  </a>
+                  <a href={toTelHref(settings.normalPhone)} className="hover:text-brand-400 transition-colors text-slate-400">
+                    Office: {settings.normalPhone}
+                  </a>
+                </div>
               </li>
               <li className="flex items-center gap-3 text-slate-300">
                 <Mail className="w-4 h-4 text-brand-400 shrink-0" />
-                <a href="mailto:Peakdoors604@gmail.com" className="hover:text-brand-400 transition-colors text-xs font-semibold">
-                  Peakdoors604@gmail.com
+                <a href={`mailto:${settings.email}`} className="hover:text-brand-400 transition-colors text-xs font-semibold">
+                  {settings.email}
                 </a>
+              </li>
+              <li className="flex items-start gap-3 text-slate-300">
+                <Clock className="w-4 h-4 text-brand-400 shrink-0 mt-0.5" />
+                <div className="text-xs space-y-0.5">
+                  <div>{settings.openingHours}</div>
+                  {settings.holidays && (
+                    <div className="text-amber-400/90">{settings.holidays}</div>
+                  )}
+                </div>
               </li>
             </ul>
           </div>

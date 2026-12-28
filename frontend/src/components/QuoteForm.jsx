@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Send, CheckCircle2, AlertCircle, Loader2, Sparkles, Phone, User, MapPin, MessageSquare } from 'lucide-react';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 
 const QuoteForm = () => {
+  const { settings } = useSiteSettings();
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -74,7 +76,7 @@ const QuoteForm = () => {
       setStatus({
         submitting: false,
         success: false,
-        error: err.message || 'Unable to connect to the server. Please try calling us directly at +1-604-815-7754.',
+        error: err.message || `Unable to connect to the server. Please try calling us directly at ${settings.emergencyPhone}.`,
         responseMsg: '',
       });
     }

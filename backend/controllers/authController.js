@@ -1,5 +1,46 @@
 import crypto from 'crypto';
 import User from '../models/User.js';
+import Owner from '../models/Owner.js';
+
+const formatOwnerPayload = (owner) => ({
+  _id: owner._id,
+  name: owner.name,
+  email: owner.email,
+  role: 'owner',
+  accountType: 'owner',
+  createdAt: owner.createdAt,
+});
+
+const formatUserPayload = (user) => ({
+  _id: user._id,
+  name: user.name,
+  email: user.email,
+  role: user.role,
+  accountType: 'user',
+  createdAt: user.createdAt,
+});
+
+/**
+ * @desc Check whether an owner account already exists and whether owner signup is configured
+ * @route GET /api/auth/owner-status
+ * @access Public
+ */
+export const getOwnerStatus = async (req, res) => {
+  try {
+    const existingOwner = await Owner.exists({});
+    return res.status(200).json({
+      success: true,
+      ownerExists: Boolean(existingOwner),
+      configured: Boolean(process.env.OWNER_SECRET_CODE?.trim()),
+    });
+  } catch (error) {
+    console.error('Owner status check error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to check owner registration status.',
+    });
+  }
+};
 
 /**
  * @desc Register a new customer
@@ -34,24 +75,24 @@ export const register = async (req, res) => {
 
     const normalizedEmail = email.toLowerCase().trim();
 
-    // Check if user already exists
-    const userExists = await User.findOne({ email: normalizedEmail });
-    if (userExists) {
+    // Check if email already exists in users or owner collection
+    const [userExists, ownerExists] = await Promise.all([
+      User.findOne({ email: normalizedEmail }),
+      Owner.findOne({ email: normalizedEmail }),
+    ]);
+    if (userExists || ownerExists) {
       return res.status(400).json({
         success: false,
         message: 'An account with this email address already exists. Please log in instead.',
       });
     }
 
-    // Determine role (Assign admin if matches configured ADMIN_EMAIL)
-    const adminEmail = (process.env.ADMIN_EMAIL || 'admin@peakdoors.ca').toLowerCase().trim();
-    const role = normalizedEmail === adminEmail ? 'admin' : 'customer';
-
+    // Regular customer signup always creates a customer account
     const user = await User.create({
       name: name.trim(),
       email: normalizedEmail,
       password,
-      role,
+      role: 'customer',
     });
 
     const token = user.getSignedJwtToken();
@@ -60,19 +101,114 @@ export const register = async (req, res) => {
       success: true,
       message: 'Account created successfully! Welcome to Peakdoors.',
       token,
-      user: {
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        createdAt: user.createdAt,
-      },
+      user: formatUserPayload(user),
     });
   } catch (error) {
     console.error('Registration error:', error);
     return res.status(500).json({
       success: false,
       message: error.message || 'Server error occurred during registration.',
+    });
+  }
+};
+
+/**
+ * @desc Register the SINGLE owner account in the `owner` collection (requires valid OWNER_SECRET_CODE)
+ * @route POST /api/auth/register-owner
+ * @access Public (Protected by server-side OWNER_SECRET_CODE + singleton constraint)
+ */
+export const registerOwner = async (req, res) => {
+  try {
+    const { name, email, password, confirmPassword, ownerCode } = req.body;
+
+    if (!name || !email || !password || !ownerCode) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide full name, email, password, and owner access code.',
+      });
+    }
+
+    if (confirmPassword !== undefined && password !== confirmPassword) {
+      return res.status(400).json({
+        success: false,
+        message: 'Passwords do not match. Please verify both password fields.',
+      });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password must be at least 6 characters long.',
+      });
+    }
+
+    const configuredCode = process.env.OWNER_SECRET_CODE?.trim();
+    if (!configuredCode) {
+      return res.status(503).json({
+        success: false,
+        message: 'Owner sign up is not configured on the server. Set OWNER_SECRET_CODE in backend/.env and restart the backend server.',
+      });
+    }
+
+    const providedBuf = Buffer.from(String(ownerCode).trim(), 'utf8');
+    const expectedBuf = Buffer.from(configuredCode, 'utf8');
+    const codesMatch =
+      providedBuf.length === expectedBuf.length &&
+      crypto.timingSafeEqual(providedBuf, expectedBuf);
+
+    if (!codesMatch) {
+      return res.status(403).json({
+        success: false,
+        message: 'Invalid owner access code. Please check your code and try again.',
+      });
+    }
+
+    // Enforce single owner in `owner` collection
+    const existingOwner = await Owner.findOne().lean();
+    if (existingOwner) {
+      return res.status(409).json({
+        success: false,
+        message: 'An owner account already exists. Only one owner is allowed.',
+      });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+
+    const existingUser = await User.findOne({ email: normalizedEmail }).lean();
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        message: 'This email is already registered as a customer account. Please use a different email for the owner account.',
+      });
+    }
+
+    const owner = await Owner.create({
+      name: name.trim(),
+      email: normalizedEmail,
+      password,
+      role: 'owner',
+      singletonKey: 'PRIMARY_OWNER',
+    });
+
+    const token = owner.getSignedJwtToken();
+
+    return res.status(201).json({
+      success: true,
+      message: 'Owner account created successfully! Welcome to the Owner Dashboard.',
+      token,
+      user: formatOwnerPayload(owner),
+    });
+  } catch (error) {
+    if (error?.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: 'An owner account already exists. Only one owner is allowed.',
+      });
+    }
+    console.error('Owner registration error:', error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Server error occurred during owner registration.',
     });
   }
 };
@@ -95,7 +231,27 @@ export const login = async (req, res) => {
 
     const normalizedEmail = email.toLowerCase().trim();
 
-    // Check for user and include password field for comparison
+    // 1. Check dedicated `owner` collection first
+    const owner = await Owner.findOne({ email: normalizedEmail }).select('+password');
+    if (owner) {
+      const isOwnerMatch = await owner.matchPassword(password);
+      if (!isOwnerMatch) {
+        return res.status(401).json({
+          success: false,
+          message: 'Invalid email address or password.',
+        });
+      }
+
+      const token = owner.getSignedJwtToken();
+      return res.status(200).json({
+        success: true,
+        message: 'Signed in as Owner!',
+        token,
+        user: formatOwnerPayload(owner),
+      });
+    }
+
+    // 2. Otherwise check regular `users` collection
     const user = await User.findOne({ email: normalizedEmail }).select('+password');
 
     if (!user) {
@@ -113,26 +269,13 @@ export const login = async (req, res) => {
       });
     }
 
-    // Check if user should be admin based on environment variable
-    const adminEmail = (process.env.ADMIN_EMAIL || 'admin@peakdoors.ca').toLowerCase().trim();
-    if (user.email === adminEmail && user.role !== 'admin') {
-      user.role = 'admin';
-      await user.save();
-    }
-
     const token = user.getSignedJwtToken();
 
     return res.status(200).json({
       success: true,
       message: 'Logged in successfully!',
       token,
-      user: {
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        createdAt: user.createdAt,
-      },
+      user: formatUserPayload(user),
     });
   } catch (error) {
     console.error('Login error:', error);
@@ -150,6 +293,21 @@ export const login = async (req, res) => {
  */
 export const getMe = async (req, res) => {
   try {
+    if (req.isOwnerAccount) {
+      const owner = await Owner.findById(req.owner._id).select('-password');
+      if (!owner) {
+        return res.status(404).json({
+          success: false,
+          message: 'Owner account not found.',
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        user: formatOwnerPayload(owner),
+      });
+    }
+
     const user = await User.findById(req.user._id).select('-password');
     if (!user) {
       return res.status(404).json({
@@ -160,13 +318,7 @@ export const getMe = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      user: {
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        createdAt: user.createdAt,
-      },
+      user: formatUserPayload(user),
     });
   } catch (error) {
     console.error('Get profile error:', error);
@@ -178,23 +330,37 @@ export const getMe = async (req, res) => {
 };
 
 /**
- * @desc Update user profile (Name or password)
+ * @desc Update user or owner profile (Name, Email for owner, or Password)
  * @route PUT /api/auth/profile
  * @access Private
  */
 export const updateProfile = async (req, res) => {
   try {
-    const user = await User.findById(req.user._id).select('+password');
+    const account = req.isOwnerAccount
+      ? await Owner.findById(req.owner._id).select('+password')
+      : await User.findById(req.user._id).select('+password');
 
-    if (!user) {
+    if (!account) {
       return res.status(404).json({
         success: false,
-        message: 'User account not found.',
+        message: 'Account not found.',
       });
     }
 
     if (req.body.name) {
-      user.name = req.body.name.trim();
+      account.name = req.body.name.trim();
+    }
+
+    if (req.isOwnerAccount && req.body.email) {
+      const normalizedEmail = req.body.email.toLowerCase().trim();
+      const collision = await User.findOne({ email: normalizedEmail }).lean();
+      if (collision) {
+        return res.status(400).json({
+          success: false,
+          message: 'That email is already used by a customer account.',
+        });
+      }
+      account.email = normalizedEmail;
     }
 
     // If changing password, verify current password
@@ -206,7 +372,7 @@ export const updateProfile = async (req, res) => {
         });
       }
 
-      const isCurrentMatch = await user.matchPassword(req.body.currentPassword);
+      const isCurrentMatch = await account.matchPassword(req.body.currentPassword);
       if (!isCurrentMatch) {
         return res.status(400).json({
           success: false,
@@ -221,23 +387,18 @@ export const updateProfile = async (req, res) => {
         });
       }
 
-      user.password = req.body.newPassword;
+      account.password = req.body.newPassword;
     }
 
-    await user.save();
+    await account.save();
 
-    const token = user.getSignedJwtToken();
+    const token = account.getSignedJwtToken();
 
     return res.status(200).json({
       success: true,
       message: 'Profile updated successfully.',
       token,
-      user: {
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-      },
+      user: req.isOwnerAccount ? formatOwnerPayload(account) : formatUserPayload(account),
     });
   } catch (error) {
     console.error('Update profile error:', error);

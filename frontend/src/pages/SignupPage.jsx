@@ -203,15 +203,26 @@ const SignupPage = () => {
               </button>
             </form>
 
-            <div className="mt-8 pt-6 border-t border-slate-100 text-center text-xs text-slate-500">
-              Already have an account?{' '}
-              <Link
-                to="/login"
-                state={{ from: location.state?.from }}
-                className="font-bold text-brand-600 hover:text-brand-700 underline"
-              >
-                Log in here
-              </Link>
+            <div className="mt-8 pt-6 border-t border-slate-100 text-center text-xs text-slate-500 space-y-2">
+              <div>
+                Already have an account?{' '}
+                <Link
+                  to="/login"
+                  state={{ from: location.state?.from }}
+                  className="font-bold text-brand-600 hover:text-brand-700 underline"
+                >
+                  Log in here
+                </Link>
+              </div>
+              <div>
+                Are you the owner?{' '}
+                <Link
+                  to="/owner/signup"
+                  className="font-semibold text-slate-700 hover:text-brand-600 underline"
+                >
+                  Sign up as Owner
+                </Link>
+              </div>
             </div>
           </div>
         </div>

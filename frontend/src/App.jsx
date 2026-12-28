@@ -6,6 +6,7 @@ import MainFooter from './components/MainFooter';
 import SubFooter from './components/SubFooter';
 import { PhoneCall } from 'lucide-react';
 import { AuthProvider } from './context/AuthContext';
+import { SiteSettingsProvider, useSiteSettings, toTelHref } from './context/SiteSettingsContext';
 
 // Core Pages
 import Home from './pages/Home';
@@ -20,6 +21,7 @@ import SignupPage from './pages/SignupPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import ProfilePage from './pages/ProfilePage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
+import OwnerSignupPage from './pages/OwnerSignupPage';
 
 // Installation Pages (Folder: /installation/)
 import GlassDoorInstallation from './pages/installation/GlassDoorInstallation';
@@ -37,9 +39,26 @@ import SpringReplacement from './pages/services/SpringReplacement';
 import PanelReplacement from './pages/services/PanelReplacement';
 import EmergencyRepair from './pages/services/EmergencyRepair';
 
+function FloatingCallButton() {
+  const { settings } = useSiteSettings();
+  return (
+    <div className="fixed bottom-5 right-5 z-40 sm:hidden">
+      <a
+        href={toTelHref(settings.emergencyPhone)}
+        aria-label="Call Peakdoors 24/7 Emergency Line"
+        className="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-bold px-4 py-3 rounded-full shadow-2xl active:scale-95 transition-all border-2 border-white"
+      >
+        <PhoneCall className="w-5 h-5 animate-pulse" />
+        <span className="text-xs">Call 24/7</span>
+      </a>
+    </div>
+  );
+}
+
 function App() {
   return (
     <AuthProvider>
+      <SiteSettingsProvider>
       <Router>
         <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans antialiased">
           {/* Persistent 1. Top Header Bar */}
@@ -61,6 +80,8 @@ function App() {
               {/* Auth Pages */}
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupPage />} />
+              <Route path="/owner/signup" element={<OwnerSignupPage />} />
+              <Route path="/owner/dashboard" element={<AdminDashboardPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/admin/reviews" element={<AdminDashboardPage />} />
@@ -93,18 +114,10 @@ function App() {
           <SubFooter />
 
           {/* Floating 24/7 Call Button for Mobile Experience */}
-          <div className="fixed bottom-5 right-5 z-40 sm:hidden">
-            <a
-              href="tel:+16048157754"
-              aria-label="Call Peakdoors 24/7 Emergency Line"
-              className="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-bold px-4 py-3 rounded-full shadow-2xl active:scale-95 transition-all border-2 border-white"
-            >
-              <PhoneCall className="w-5 h-5 animate-pulse" />
-              <span className="text-xs">Call 24/7</span>
-            </a>
-          </div>
+          <FloatingCallButton />
         </div>
       </Router>
+      </SiteSettingsProvider>
     </AuthProvider>
   );
 }

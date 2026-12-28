@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, PhoneCall, ArrowRight, Clock, Sparkles } from 'lucide-react';
+import { useSiteSettings, toTelHref } from '../context/SiteSettingsContext';
 
 const ServiceInquiryCard = ({
   type = 'installation',
@@ -10,6 +11,7 @@ const ServiceInquiryCard = ({
   features,
   buttonText,
 }) => {
+  const { settings } = useSiteSettings();
   const isRepair = type === 'repair';
 
   const defaultBadge = isRepair ? 'Fast 24/7 Mobile Dispatch' : 'Free Consultation & Estimate';
@@ -88,16 +90,16 @@ const ServiceInquiryCard = ({
           </Link>
 
           <a
-            href="tel:+16048157754"
+            href={toTelHref(settings.emergencyPhone)}
             className="flex items-center justify-center gap-2 w-full py-3 px-6 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm transition-all border border-white/10 hover:border-white/20"
           >
             <PhoneCall className="w-4 h-4 text-amber-400" />
-            <span>Call 24/7: +1 (604) 815-7754</span>
+            <span>Call 24/7: {settings.emergencyPhone}</span>
           </a>
         </div>
 
         <p className="text-[11px] text-center text-slate-400 mt-4">
-          Vernon, BC • Serving Lumby, Armstrong, Enderby, Kelowna, Salmon Arm, Peachland, Summerland & nearby cities
+          {settings.location} • {settings.serviceArea}
         </p>
       </div>
     </div>

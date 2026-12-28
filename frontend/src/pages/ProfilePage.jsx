@@ -131,7 +131,7 @@ const ProfilePage = () => {
       />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-        {/* Admin Quick Banner */}
+        {/* Owner Quick Banner */}
         {isAdmin && (
           <div className="mb-8 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-slate-900 to-brand-950 text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg border border-brand-800/60">
             <div className="flex items-center gap-3 text-center sm:text-left">
@@ -139,18 +139,18 @@ const ProfilePage = () => {
                 <ShieldAlert className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="font-bold text-sm sm:text-base">Administrator Mode Active</h4>
+                <h4 className="font-bold text-sm sm:text-base">Owner Mode Active</h4>
                 <p className="text-xs text-slate-300">
-                  You have full privileges to moderate all reviews and inspect platform activity.
+                  Manage and permanently remove customer quotes and reviews from the Owner Dashboard.
                 </p>
               </div>
             </div>
             <Link
-              to="/admin/reviews"
+              to="/owner/dashboard"
               className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow-md transition-transform hover:scale-105 active:scale-95 flex items-center gap-2"
             >
               <LayoutDashboard className="w-4 h-4" />
-              <span>Open Admin Dashboard</span>
+              <span>Open Owner Dashboard</span>
             </Link>
           </div>
         )}
@@ -175,7 +175,7 @@ const ProfilePage = () => {
                           : 'bg-brand-50 text-brand-700'
                       }`}
                     >
-                      {isAdmin ? '🛡️ Administrator' : 'Verified Customer'}
+                      {isAdmin ? 'Owner Account' : 'Verified Customer'}
                     </span>
                   </div>
                   <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
@@ -254,7 +254,7 @@ const ProfilePage = () => {
                   className="w-full py-3 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2"
                 >
                   <LogOut className="w-4 h-4" />
-                  <span>Sign Out of Account</span>
+                  <span>{isAdmin ? 'Sign Out as Owner' : 'Sign Out of Account'}</span>
                 </button>
               </div>
             </div>
@@ -269,7 +269,7 @@ const ProfilePage = () => {
                     My Submitted Reviews
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Reviews posted under this customer account. You can delete your reviews at any time.
+                    Reviews posted under this account. Only the owner can remove published reviews.
                   </p>
                 </div>
                 <Link
@@ -328,34 +328,36 @@ const ProfilePage = () => {
                           <h4 className="font-bold text-sm text-slate-900">"{r.title}"</h4>
                         </div>
 
-                        {/* Customer Delete Button */}
-                        <div>
-                          {deleteConfirmId === r._id ? (
-                            <div className="flex items-center gap-1.5 animate-in fade-in">
+                        {/* Only the owner can delete reviews */}
+                        {isAdmin && (
+                          <div>
+                            {deleteConfirmId === r._id ? (
+                              <div className="flex items-center gap-1.5 animate-in fade-in">
+                                <button
+                                  onClick={() => handleDeleteReview(r._id)}
+                                  disabled={deleting}
+                                  className="px-2.5 py-1 rounded bg-red-600 hover:bg-red-700 text-white font-bold text-xs"
+                                >
+                                  {deleting ? '...' : 'Yes, Delete'}
+                                </button>
+                                <button
+                                  onClick={() => setDeleteConfirmId(null)}
+                                  className="px-2 py-1 rounded bg-slate-200 text-slate-700 text-xs font-semibold"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            ) : (
                               <button
-                                onClick={() => handleDeleteReview(r._id)}
-                                disabled={deleting}
-                                className="px-2.5 py-1 rounded bg-red-600 hover:bg-red-700 text-white font-bold text-xs"
+                                onClick={() => setDeleteConfirmId(r._id)}
+                                className="text-slate-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 transition"
+                                title="Delete this review"
                               >
-                                {deleting ? '...' : 'Yes, Delete'}
+                                <Trash2 className="w-4 h-4" />
                               </button>
-                              <button
-                                onClick={() => setDeleteConfirmId(null)}
-                                className="px-2 py-1 rounded bg-slate-200 text-slate-700 text-xs font-semibold"
-                              >
-                                Cancel
-                              </button>
-                            </div>
-                          ) : (
-                            <button
-                              onClick={() => setDeleteConfirmId(r._id)}
-                              className="text-slate-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 transition"
-                              title="Delete this review"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          )}
-                        </div>
+                            )}
+                          </div>
+                        )}
                       </div>
 
                       <p className="text-xs text-slate-600 leading-relaxed italic mb-3">

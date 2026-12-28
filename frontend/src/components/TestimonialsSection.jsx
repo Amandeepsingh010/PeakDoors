@@ -53,7 +53,7 @@ const TestimonialsSection = () => {
         const response = await fetch(`${apiUrl}/reviews`);
         if (!response.ok) return;
         const data = await response.json();
-        if (active && data.success && Array.isArray(data.reviews) && data.reviews.length > 0) {
+        if (active && data.success && Array.isArray(data.reviews)) {
           setReviews(data.reviews);
         }
       } catch (error) {
@@ -72,6 +72,12 @@ const TestimonialsSection = () => {
         if (previous.some((review) => review._id === incomingReview._id)) return previous;
         return [incomingReview, ...previous];
       });
+    });
+
+    socket.on('reviewUpdated', (updatedReview) => {
+      setReviews((previous) =>
+        previous.map((review) => (review._id === updatedReview._id ? updatedReview : review))
+      );
     });
 
     socket.on('reviewDeleted', ({ reviewId }) => {
@@ -132,6 +138,13 @@ const TestimonialsSection = () => {
         </div>
 
         {/* 3 Styled Customer Review Cards */}
+        {visibleReviews.length === 0 ? (
+          <div className="bg-white rounded-2xl p-10 text-center border border-slate-200 shadow-sm max-w-lg mx-auto">
+            <p className="text-slate-500 text-sm font-medium">
+              No customer reviews published yet.
+            </p>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 transition-opacity duration-500">
           {visibleReviews.map((review, index) => (
             <div
@@ -181,6 +194,7 @@ const TestimonialsSection = () => {
             </div>
           ))}
         </div>
+        )}
 
         {reviews.length > 1 && (
           <div className="mt-8 flex items-center justify-center gap-4">

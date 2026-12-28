@@ -1,8 +1,9 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import Owner from '../models/Owner.js';
 
 /**
- * Protect routes - Verify JWT token and attach authenticated user to req.user
+ * Protect routes - Verify JWT token and attach authenticated owner or customer
  */
 export const protect = async (req, res, next) => {
   let token;
@@ -29,6 +30,22 @@ export const protect = async (req, res, next) => {
       process.env.JWT_SECRET || 'peakdoors_jwt_super_secret_key_2026_british_columbia'
     );
 
+    if (decoded.accountType === 'owner' || decoded.role === 'owner') {
+      const owner = await Owner.findById(decoded.id).select('-password');
+      if (!owner) {
+        return res.status(401).json({
+          success: false,
+          message: 'This owner account no longer exists.',
+        });
+      }
+
+      req.owner = owner;
+      req.user = owner;
+      req.accountType = 'owner';
+      req.isOwnerAccount = true;
+      return next();
+    }
+
     const user = await User.findById(decoded.id).select('-password');
 
     if (!user) {
@@ -39,6 +56,8 @@ export const protect = async (req, res, next) => {
     }
 
     req.user = user;
+    req.accountType = 'user';
+    req.isOwnerAccount = false;
     next();
   } catch (error) {
     console.error('JWT Verification Error:', error.message);
@@ -50,14 +69,17 @@ export const protect = async (req, res, next) => {
 };
 
 /**
- * Admin authorization middleware - Only allow users with role: 'admin'
+ * Owner authorization middleware - Strictly allows ONLY the singleton document in the `owner` collection
  */
-export const isAdmin = (req, res, next) => {
-  if (!req.user || req.user.role !== 'admin') {
+export const isOwner = (req, res, next) => {
+  if (!req.isOwnerAccount || !req.owner || req.owner.role !== 'owner') {
     return res.status(403).json({
       success: false,
-      message: 'Forbidden. Administrator privileges required to access this resource.',
+      message: 'Forbidden. Only the Peakdoors owner account can perform this action.',
     });
   }
   next();
 };
+
+// Keep isAdmin alias pointing to strict owner-only check
+export const isAdmin = isOwner;

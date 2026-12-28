@@ -1,7 +1,9 @@
 import React from 'react';
 import { ShieldCheck, PhoneCall, ArrowDown, Award, Clock } from 'lucide-react';
+import { useSiteSettings, toTelHref } from '../context/SiteSettingsContext';
 
 const HeroSection = () => {
+  const { settings } = useSiteSettings();
   return (
     <div className="relative min-h-[640px] lg:min-h-[720px] flex items-center justify-center overflow-hidden bg-slate-950 text-white">
       {/* Background Video (Muted, Auto-looping, Full-width) */}
@@ -28,7 +30,7 @@ const HeroSection = () => {
         {/* Trust Badge */}
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-500/20 border border-brand-400/40 text-brand-300 text-xs sm:text-sm font-semibold mb-6 backdrop-blur-md">
           <Award className="w-4 h-4 text-brand-400" />
-          <span>Vernon, BC's Premier Overhead & Garage Door Specialists</span>
+          <span>{settings.location}&apos;s Premier Overhead &amp; Garage Door Specialists</span>
         </div>
 
         {/* Required Plain White Text Overlaid on Video */}
@@ -51,11 +53,11 @@ const HeroSection = () => {
             <ArrowDown className="w-4 h-4" />
           </a>
           <a
-            href="tel:+16048157754"
+            href={toTelHref(settings.emergencyPhone)}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base font-bold text-slate-100 bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md transition-all hover:-translate-y-0.5"
           >
             <PhoneCall className="w-4 h-4 text-emerald-400" />
-            <span>24/7 Emergency Dispatch</span>
+            <span>{settings.emergencyHours}</span>
           </a>
         </div>
 

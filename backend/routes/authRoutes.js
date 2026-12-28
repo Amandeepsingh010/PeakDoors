@@ -1,6 +1,8 @@
 import express from 'express';
 import {
   register,
+  registerOwner,
+  getOwnerStatus,
   login,
   getMe,
   updateProfile,
@@ -13,7 +15,9 @@ import { authLimiter } from '../middleware/rateLimiter.js';
 const router = express.Router();
 
 // Public Authentication endpoints with rate limiting
+router.get('/owner-status', getOwnerStatus);
 router.post('/register', authLimiter, register);
+router.post('/register-owner', authLimiter, registerOwner);
 router.post('/login', authLimiter, login);
 router.post('/forgot-password', authLimiter, forgotPassword);
 router.post('/reset-password', authLimiter, resetPassword);

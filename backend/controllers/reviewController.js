@@ -85,7 +85,7 @@ const ensureSeedReviews = async () => {
 const calculateReviewStats = (reviews) => {
   if (!reviews || reviews.length === 0) {
     return {
-      averageRating: 5.0,
+      averageRating: 0,
       totalReviews: 0,
       breakdown: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
     };
@@ -116,8 +116,6 @@ const calculateReviewStats = (reviews) => {
  */
 export const getReviews = async (req, res) => {
   try {
-    await ensureSeedReviews();
-
     const reviews = await Review.find()
       .populate('userId', 'name email role')
       .sort({ createdAt: -1 })
@@ -148,6 +146,13 @@ export const getReviews = async (req, res) => {
  */
 export const createReview = async (req, res) => {
   try {
+    if (req.isOwnerAccount) {
+      return res.status(403).json({
+        success: false,
+        message: 'Owner accounts cannot submit customer reviews. Please use a customer account.',
+      });
+    }
+
     const { rating, comment, title, serviceType, location } = req.body;
 
     // Validate inputs
@@ -220,9 +225,9 @@ export const createReview = async (req, res) => {
 };
 
 /**
- * @desc Delete a review (Customer can delete their own; Admin can delete ANY)
+ * @desc Delete a review (Owner ONLY)
  * @route DELETE /api/reviews/:id
- * @access Private
+ * @access Private (Owner only)
  */
 export const deleteReview = async (req, res) => {
   try {
@@ -235,7 +240,15 @@ export const deleteReview = async (req, res) => {
       });
     }
 
-    const review = await Review.findById(id);
+    // Only the singleton owner account (`owner` collection) can delete reviews
+    if (!req.isOwnerAccount) {
+      return res.status(403).json({
+        success: false,
+        message: 'Access denied: Only the owner is authorized to delete reviews.',
+      });
+    }
+
+    const review = await Review.findByIdAndDelete(id);
 
     if (!review) {
       return res.status(404).json({
@@ -244,29 +257,16 @@ export const deleteReview = async (req, res) => {
       });
     }
 
-    // Check ownership: Must be the review author OR an administrator
-    const isOwner = review.userId.toString() === req.user._id.toString();
-    const isAdminUser = req.user.role === 'admin';
-
-    if (!isOwner && !isAdminUser) {
-      return res.status(403).json({
-        success: false,
-        message: 'Access denied: You are only authorized to delete your own reviews.',
-      });
-    }
-
-    await Review.findByIdAndDelete(id);
-
     // Real-Time WebSocket Broadcast via Socket.IO to instantly remove from all screens
     const io = req.app.get('io');
     if (io) {
-      io.emit('reviewDeleted', { reviewId: id });
-      console.log(`[Socket.IO] Broadcasted reviewDeleted for ID: ${id}`);
+      io.emit('reviewDeleted', { reviewId: id, adminAction: true });
+      console.log(`[Socket.IO] Owner permanently deleted review ID: ${id}`);
     }
 
     return res.status(200).json({
       success: true,
-      message: 'Review has been permanently deleted.',
+      message: 'Review has been permanently deleted from the database.',
       reviewId: id,
     });
   } catch (error) {
@@ -285,6 +285,14 @@ export const deleteReview = async (req, res) => {
  */
 export const getMyReviews = async (req, res) => {
   try {
+    if (req.isOwnerAccount) {
+      return res.status(200).json({
+        success: true,
+        count: 0,
+        reviews: [],
+      });
+    }
+
     const myReviews = await Review.find({ userId: req.user._id })
       .populate('userId', 'name email role')
       .sort({ createdAt: -1 })

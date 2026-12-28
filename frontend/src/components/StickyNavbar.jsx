@@ -381,7 +381,7 @@ const StickyNavbar = () => {
                           isAdmin ? 'bg-amber-100 text-amber-900' : 'bg-brand-50 text-brand-700'
                         }`}
                       >
-                        {isAdmin ? '🛡️ Admin Account' : 'Customer Account'}
+                        {isAdmin ? 'Owner Account' : 'Customer Account'}
                       </span>
                     </div>
 
@@ -396,11 +396,11 @@ const StickyNavbar = () => {
 
                       {isAdmin && (
                         <Link
-                          to="/admin/reviews"
+                          to="/owner/dashboard"
                           className="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-50/60 hover:bg-amber-100 text-amber-900 font-bold transition"
                         >
                           <LayoutDashboard className="w-3.5 h-3.5 text-amber-600" />
-                          <span>Admin Moderation</span>
+                          <span>Owner Dashboard</span>
                         </Link>
                       )}
 
@@ -409,7 +409,7 @@ const StickyNavbar = () => {
                         className="w-full flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-red-50 text-red-600 font-semibold transition mt-1"
                       >
                         <LogOut className="w-3.5 h-3.5 text-red-500" />
-                        <span>Sign Out</span>
+                        <span>{isAdmin ? 'Sign Out as Owner' : 'Sign Out'}</span>
                       </button>
                     </div>
                   </div>
@@ -459,7 +459,7 @@ const StickyNavbar = () => {
                 onClick={handleLogoutClick}
                 className="text-xs font-bold text-red-600 p-1.5 rounded-lg hover:bg-red-50"
               >
-                Logout
+                {isAdmin ? 'Sign Out as Owner' : 'Logout'}
               </button>
             </div>
           ) : (
@@ -545,11 +545,11 @@ const StickyNavbar = () => {
 
           {isAdmin && (
             <Link
-              to="/admin/reviews"
+              to="/owner/dashboard"
               onClick={() => setMobileMenuOpen(false)}
               className="block px-3 py-2 rounded-md text-base font-bold text-amber-900 bg-amber-50"
             >
-              🛡️ Admin Moderation Dashboard
+              Owner Dashboard
             </Link>
           )}
 

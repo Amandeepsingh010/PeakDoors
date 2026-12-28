@@ -1,25 +1,37 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Users, Award, CheckCircle, Sparkles } from 'lucide-react';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 
 const CounterItem = ({ target, suffix = '', label, icon: Icon, inView }) => {
   const [count, setCount] = useState(0);
+  const currentRef = useRef(0);
 
   useEffect(() => {
-    if (!inView) return;
+    if (!inView) return undefined;
 
-    let start = 0;
-    const duration = 2000; // 2 seconds
-    const stepTime = 20; // 50 updates per sec
+    const safeTarget = Math.max(0, Number(target) || 0);
+    const startVal = currentRef.current;
+
+    if (startVal === safeTarget) {
+      return undefined;
+    }
+
+    const duration = 1200;
+    const stepTime = 20;
     const steps = duration / stepTime;
-    const increment = target / steps;
+    const delta = safeTarget - startVal;
+    let step = 0;
 
     const timer = setInterval(() => {
-      start += increment;
-      if (start >= target) {
-        setCount(target);
+      step += 1;
+      if (step >= steps) {
+        currentRef.current = safeTarget;
+        setCount(safeTarget);
         clearInterval(timer);
       } else {
-        setCount(Math.floor(start));
+        const nextVal = Math.round(startVal + (delta * step) / steps);
+        currentRef.current = nextVal;
+        setCount(nextVal);
       }
     }, stepTime);
 
@@ -51,6 +63,7 @@ const CounterItem = ({ target, suffix = '', label, icon: Icon, inView }) => {
 };
 
 const CountersSection = () => {
+  const { settings } = useSiteSettings();
   const sectionRef = useRef(null);
   const [inView, setInView] = useState(false);
 
@@ -59,7 +72,7 @@ const CountersSection = () => {
       ([entry]) => {
         if (entry.isIntersecting) {
           setInView(true);
-          observer.disconnect(); // Only animate once
+          observer.disconnect();
         }
       },
       { threshold: 0.25 }
@@ -94,29 +107,26 @@ const CountersSection = () => {
           </p>
         </div>
 
-        {/* 3 Animated Number Counters */}
+        {/* 3 Animated Number Counters (Real-time editable from Owner Dashboard) */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 max-w-5xl mx-auto">
-          {/* Counter 1: Satisfied Clients */}
           <CounterItem
-            target={3850}
+            target={settings.satisfiedClients}
             suffix="+"
             label="Satisfied Clients"
             icon={Users}
             inView={inView}
           />
 
-          {/* Counter 2: Years of Experience */}
           <CounterItem
-            target={18}
+            target={settings.yearsOfExperience}
             suffix="+"
             label="Years of Experience"
             icon={Award}
             inView={inView}
           />
 
-          {/* Counter 3: Completed Projects */}
           <CounterItem
-            target={5200}
+            target={settings.completedProjects}
             suffix="+"
             label="Completed Projects"
             icon={CheckCircle}

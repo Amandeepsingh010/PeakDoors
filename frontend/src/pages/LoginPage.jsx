@@ -15,8 +15,8 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Redirect target after login (default: /reviews)
-  const from = location.state?.from?.pathname || '/reviews';
+  // Redirect target after login
+  const requestedPath = location.state?.from?.pathname;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -30,8 +30,11 @@ const LoginPage = () => {
     setLoading(true);
 
     try {
-      await login(email, password);
-      navigate(from, { replace: true });
+      const data = await login(email, password);
+      const isOwnerLogin = data.user?.role === 'owner' || data.user?.accountType === 'owner';
+      const target =
+        requestedPath || (isOwnerLogin ? '/owner/dashboard' : '/reviews');
+      navigate(target, { replace: true });
     } catch (err) {
       setError(err.message || 'Invalid email or password.');
     } finally {
@@ -147,15 +150,26 @@ const LoginPage = () => {
               </button>
             </form>
 
-            <div className="mt-8 pt-6 border-t border-slate-100 text-center text-xs text-slate-500">
-              Don’t have an account yet?{' '}
-              <Link
-                to="/signup"
-                state={{ from: location.state?.from }}
-                className="font-bold text-brand-600 hover:text-brand-700 underline"
-              >
-                Create an account
-              </Link>
+            <div className="mt-8 pt-6 border-t border-slate-100 text-center text-xs text-slate-500 space-y-2">
+              <div>
+                Don’t have an account yet?{' '}
+                <Link
+                  to="/signup"
+                  state={{ from: location.state?.from }}
+                  className="font-bold text-brand-600 hover:text-brand-700 underline"
+                >
+                  Create an account
+                </Link>
+              </div>
+              <div>
+                Are you the owner?{' '}
+                <Link
+                  to="/owner/signup"
+                  className="font-semibold text-slate-700 hover:text-brand-600 underline"
+                >
+                  Sign up as Owner
+                </Link>
+              </div>
             </div>
           </div>
         </div>

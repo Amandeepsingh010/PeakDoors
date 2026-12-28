@@ -1,7 +1,10 @@
 import React from 'react';
 import { Phone, Clock, MapPin } from 'lucide-react';
+import { useSiteSettings, toTelHref } from '../context/SiteSettingsContext';
 
 const TopHeaderBar = () => {
+  const { settings } = useSiteSettings();
+
   return (
     <header className="bg-slate-900 text-slate-200 text-xs md:text-sm border-b border-slate-800 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col md:flex-row justify-between items-center gap-2">
@@ -9,12 +12,12 @@ const TopHeaderBar = () => {
         <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-slate-300">
           <div className="flex items-center gap-1.5">
             <MapPin className="w-3.5 h-3.5 text-brand-400 shrink-0" />
-            <span>Vernon, BC</span>
+            <span>{settings.location}</span>
           </div>
           <span className="hidden sm:inline text-slate-600">|</span>
           <div className="flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-brand-400 shrink-0" />
-            <span className="font-medium text-emerald-400">24/7 Emergency Dispatch</span>
+            <span className="font-medium text-emerald-400">{settings.emergencyHours}</span>
           </div>
         </div>
 
@@ -23,21 +26,21 @@ const TopHeaderBar = () => {
           {/* Clickable Phone links */}
           <div className="flex items-center gap-3">
             <a
-              href="tel:+16048157754"
+              href={toTelHref(settings.emergencyPhone)}
               className="flex items-center gap-1.5 font-medium hover:text-brand-400 transition-colors text-white"
-              title="Call Peakdoors line 1"
+              title="Emergency Phone Line"
             >
               <Phone className="w-3.5 h-3.5 text-brand-400 shrink-0" />
-              <span>+1-604-815-7754</span>
+              <span>{settings.emergencyPhone}</span>
             </a>
             <span className="text-slate-600">/</span>
             <a
-              href="tel:+16048158898"
+              href={toTelHref(settings.normalPhone)}
               className="flex items-center gap-1.5 font-medium hover:text-brand-400 transition-colors text-white"
-              title="Call Peakdoors line 2"
+              title="Normal Phone Line"
             >
               <Phone className="w-3.5 h-3.5 text-brand-400 shrink-0" />
-              <span>+1-604-815-8898</span>
+              <span>{settings.normalPhone}</span>
             </a>
           </div>
 

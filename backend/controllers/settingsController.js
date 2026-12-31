@@ -9,31 +9,11 @@ const formatSettings = (doc) => ({
   openingHours: doc.openingHours ?? DEFAULT_SITE_SETTINGS.openingHours,
   emergencyHours: doc.emergencyHours ?? DEFAULT_SITE_SETTINGS.emergencyHours,
   holidays: doc.holidays ?? DEFAULT_SITE_SETTINGS.holidays,
-  satisfiedClients:
-    typeof doc.satisfiedClients === 'number'
-      ? doc.satisfiedClients
-      : DEFAULT_SITE_SETTINGS.satisfiedClients,
-  yearsOfExperience:
-    typeof doc.yearsOfExperience === 'number'
-      ? doc.yearsOfExperience
-      : DEFAULT_SITE_SETTINGS.yearsOfExperience,
-  completedProjects:
-    typeof doc.completedProjects === 'number'
-      ? doc.completedProjects
-      : DEFAULT_SITE_SETTINGS.completedProjects,
   updatedAt: doc.updatedAt || null,
 });
 
-const parseCounter = (value, label) => {
-  const num = Number(value);
-  if (!Number.isFinite(num) || num < 0) {
-    throw new Error(`${label} must be a non-negative number.`);
-  }
-  return Math.floor(num);
-};
-
 /**
- * @desc Get public site settings (contact info, hours, holidays, counters)
+ * @desc Get public site settings (contact info, hours, holidays)
  * @route GET /api/settings
  * @access Public
  */
@@ -96,23 +76,6 @@ export const updateSiteSettings = async (req, res) => {
       }
     }
 
-    try {
-      if (req.body.satisfiedClients !== undefined) {
-        update.satisfiedClients = parseCounter(req.body.satisfiedClients, 'Satisfied clients');
-      }
-      if (req.body.yearsOfExperience !== undefined) {
-        update.yearsOfExperience = parseCounter(req.body.yearsOfExperience, 'Years of experience');
-      }
-      if (req.body.completedProjects !== undefined) {
-        update.completedProjects = parseCounter(req.body.completedProjects, 'Completed projects');
-      }
-    } catch (validationErr) {
-      return res.status(400).json({
-        success: false,
-        message: validationErr.message,
-      });
-    }
-
     const updatedDoc = await SiteSettings.findOneAndUpdate(
       { singletonKey: 'SITE_SETTINGS' },
       { $set: update, $setOnInsert: { singletonKey: 'SITE_SETTINGS' } },
@@ -129,7 +92,7 @@ export const updateSiteSettings = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: 'Site info and counters updated in database and live website.',
+      message: 'Site info updated in database and live website.',
       settings: formatted,
     });
   } catch (error) {

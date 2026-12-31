@@ -2,7 +2,6 @@ import React from 'react';
 import HeroSection from '../components/HeroSection';
 import QuoteForm from '../components/QuoteForm';
 import AboutUs from '../components/AboutUs';
-import CountersSection from '../components/CountersSection';
 import OurServicesGallery from '../components/OurServicesGallery';
 import InstallationStatement from '../components/InstallationStatement';
 import WhyChooseUsParallax from '../components/WhyChooseUsParallax';
@@ -21,9 +20,6 @@ const Home = () => {
 
       {/* About Us Preview */}
       <AboutUs />
-
-      {/* Counters Section */}
-      <CountersSection />
 
       {/* Our Services Gallery */}
       <OurServicesGallery />

@@ -11,9 +11,6 @@ export const DEFAULT_SITE_SETTINGS = {
   openingHours: 'Mon - Sat: 7:00 AM – 8:00 PM',
   emergencyHours: '24/7 Emergency Dispatch',
   holidays: 'Open for 24/7 emergency dispatch on holidays',
-  satisfiedClients: 3850,
-  yearsOfExperience: 18,
-  completedProjects: 5200,
 };
 
 export const toTelHref = (phone) => {

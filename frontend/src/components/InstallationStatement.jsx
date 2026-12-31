@@ -20,7 +20,7 @@ const InstallationStatement = () => {
 
         {/* Required Exact Title */}
         <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white font-heading tracking-tight leading-snug mb-8">
-          We install professional garage doors installation:
+          We do professional garage doors installations:
         </h2>
 
         {/* Required Exactly 55 Words Text */}

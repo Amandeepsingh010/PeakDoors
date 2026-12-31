@@ -25,9 +25,7 @@ import {
   UserCog,
   Settings,
   Save,
-  Award,
   Clock,
-  CheckCircle,
 } from 'lucide-react';
 import Breadcrumb from '../components/Breadcrumb';
 
@@ -464,9 +462,6 @@ const AdminDashboardPage = () => {
         openingHours: siteForm.openingHours,
         emergencyHours: siteForm.emergencyHours,
         holidays: siteForm.holidays,
-        completedProjects: Number(siteForm.completedProjects),
-        yearsOfExperience: Number(siteForm.yearsOfExperience),
-        satisfiedClients: Number(siteForm.satisfiedClients),
       };
 
       const res = await fetch(`${apiUrl}/admin/settings`, {
@@ -484,7 +479,7 @@ const AdminDashboardPage = () => {
       const merged = { ...DEFAULT_SITE_SETTINGS, ...data.settings };
       setSiteForm(merged);
       setGlobalSiteSettings(merged);
-      setFeedback('Site info & live counters updated in the database and live website.');
+      setFeedback('Site info updated in the database and live website.');
     } catch (err) {
       setError(err.message || 'Could not update site info.');
     } finally {
@@ -923,12 +918,12 @@ const AdminDashboardPage = () => {
               </div>
             )
           ) : activeTab === 'settings' ? (
-            /* Live Site Info & Counters Tab */
+            /* Live Site Info Tab */
             <form onSubmit={handleSaveSiteSettings} className="p-6 sm:p-8 space-y-8">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
                 <div>
                   <h3 className="text-lg font-black text-slate-900 font-heading">
-                    Live Website Info &amp; Counters
+                    Live Website Info
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
                     Changes save to MongoDB and update across the live website immediately in real time.
@@ -1061,60 +1056,6 @@ const AdminDashboardPage = () => {
                       onChange={(e) => setSiteForm((p) => ({ ...p, holidays: e.target.value }))}
                       placeholder="e.g. Closed Dec 25, 24/7 emergency dispatch available"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 outline-none"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Live Animated Counters */}
-              <div className="space-y-4 pt-4 border-t border-slate-100">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                  <Award className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Real-Time Performance Counters (Home Page)</span>
-                </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                    <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-2">
-                      <CheckCircle className="w-3.5 h-3.5 text-brand-600" />
-                      <span>Completed Projects</span>
-                    </label>
-                    <input
-                      type="number"
-                      min="0"
-                      required
-                      value={siteForm.completedProjects}
-                      onChange={(e) => setSiteForm((p) => ({ ...p, completedProjects: e.target.value }))}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-lg font-black text-slate-900 focus:ring-2 focus:ring-brand-500 outline-none"
-                    />
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                    <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-2">
-                      <Award className="w-3.5 h-3.5 text-amber-500" />
-                      <span>Years of Experience</span>
-                    </label>
-                    <input
-                      type="number"
-                      min="0"
-                      required
-                      value={siteForm.yearsOfExperience}
-                      onChange={(e) => setSiteForm((p) => ({ ...p, yearsOfExperience: e.target.value }))}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-lg font-black text-slate-900 focus:ring-2 focus:ring-brand-500 outline-none"
-                    />
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                    <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-2">
-                      <Users className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>Satisfied Clients</span>
-                    </label>
-                    <input
-                      type="number"
-                      min="0"
-                      required
-                      value={siteForm.satisfiedClients}
-                      onChange={(e) => setSiteForm((p) => ({ ...p, satisfiedClients: e.target.value }))}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-lg font-black text-slate-900 focus:ring-2 focus:ring-brand-500 outline-none"
                     />
                   </div>
                 </div>

@@ -4,10 +4,8 @@ import {
   Users,
   Award,
   Headphones,
-  Search,
   Clock,
   Zap,
-  Globe2,
   DollarSign,
   ShieldCheck,
 } from 'lucide-react';
@@ -17,10 +15,8 @@ const features = [
   { id: 2, title: 'Friendly team', icon: Users, desc: 'Courteous customer care and transparent guidance at every step.' },
   { id: 3, title: 'Expert technicians', icon: Award, desc: 'Factory-certified and heavily experienced overhead masters.' },
   { id: 4, title: '24/7 support', icon: Headphones, desc: 'Dedicated line ready to troubleshoot urgent door inquiries.' },
-  { id: 5, title: 'Free inspection', icon: Search, desc: 'Comprehensive multi-point door balance & safety review.' },
   { id: 6, title: '24/7 availability', icon: Clock, desc: 'Round-the-clock emergency response units ready to deploy.' },
   { id: 7, title: 'Fast service', icon: Zap, desc: 'Same-day turnaround for springs, openers, and track issues.' },
-  { id: 8, title: 'Nationwide coverage', icon: Globe2, desc: 'Serving British Columbia and expanding cross-region partner network.' },
   { id: 9, title: 'Transparent Pricing', icon: DollarSign, desc: 'Upfront quotes with zero hidden surprises or surprise fees.' },
   { id: 10, title: 'Satisfied Guaranteed', icon: ShieldCheck, desc: '100% satisfaction commitment backed by complete warranty.' },
 ];
@@ -52,8 +48,8 @@ const WhyChooseUsParallax = () => {
           </p>
         </div>
 
-        {/* 10 Small Feature Cards Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
+        {/* 8 Feature Cards Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
           {features.map((feature) => {
             const Icon = feature.icon;
             return (

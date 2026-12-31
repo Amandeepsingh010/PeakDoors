@@ -10,9 +10,6 @@ export const DEFAULT_SITE_SETTINGS = {
   openingHours: 'Mon - Sat: 7:00 AM – 8:00 PM',
   emergencyHours: '24/7 Emergency Dispatch',
   holidays: 'Open for 24/7 emergency dispatch on holidays',
-  satisfiedClients: 3850,
-  yearsOfExperience: 18,
-  completedProjects: 5200,
 };
 
 const siteSettingsSchema = new mongoose.Schema(
@@ -70,21 +67,6 @@ const siteSettingsSchema = new mongoose.Schema(
       trim: true,
       default: DEFAULT_SITE_SETTINGS.holidays,
       maxlength: [240, 'Holiday notice cannot exceed 240 characters'],
-    },
-    satisfiedClients: {
-      type: Number,
-      default: DEFAULT_SITE_SETTINGS.satisfiedClients,
-      min: [0, 'Satisfied clients cannot be negative'],
-    },
-    yearsOfExperience: {
-      type: Number,
-      default: DEFAULT_SITE_SETTINGS.yearsOfExperience,
-      min: [0, 'Years of experience cannot be negative'],
-    },
-    completedProjects: {
-      type: Number,
-      default: DEFAULT_SITE_SETTINGS.completedProjects,
-      min: [0, 'Completed projects cannot be negative'],
     },
   },
   {

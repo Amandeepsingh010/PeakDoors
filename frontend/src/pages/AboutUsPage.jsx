@@ -1,7 +1,6 @@
 import React from 'react';
 import Breadcrumb from '../components/Breadcrumb';
 import AboutUs from '../components/AboutUs';
-import CountersSection from '../components/CountersSection';
 import TestimonialsSection from '../components/TestimonialsSection';
 import CallToActionBanner from '../components/CallToActionBanner';
 import { ShieldCheck, Award, Clock, Users, Wrench } from 'lucide-react';
@@ -67,9 +66,6 @@ const AboutUsPage = () => {
           </div>
         </div>
       </section>
-
-      {/* Counters Section */}
-      <CountersSection />
 
       {/* Testimonials */}
       <TestimonialsSection />

@@ -13,13 +13,13 @@ const SuppliersPage = () => {
       features: ['myQ Smart Connectivity', 'Ultra-Quiet DC Motors', 'Battery Backup Systems', 'Commercial Trolley Drives'],
       badge: 'Authorized Dealer',
     },
-    {
-      name: 'Clopay',
-      type: 'Premium Residential & Commercial Doors',
-      description: 'North America’s largest garage door manufacturer, known for durable steel, composite, and full-view aluminum glass doors.',
-      features: ['Intellicore® Insulation (R-18+)', 'Ultra-Grain Wood Finish', 'Wind-Code Tested', 'Impact Resistant'],
-      badge: 'Master Installer',
-    },
+    // {
+    //   name: 'Clopay',
+    //   type: 'Premium Residential & Commercial Doors',
+    //   description: 'North America’s largest garage door manufacturer, known for durable steel, composite, and full-view aluminum glass doors.',
+    //   features: ['Intellicore® Insulation (R-18+)', 'Ultra-Grain Wood Finish', 'Wind-Code Tested', 'Impact Resistant'],
+    //   badge: 'Master Installer',
+    // },
     {
       name: 'Amarr',
       type: 'Architectural & Carriage House Doors',
@@ -27,27 +27,27 @@ const SuppliersPage = () => {
       features: ['SafeGuard Pinch Protection', 'Heavy-Duty Hardware', 'Multi-Layer Polyurethane', 'Designer Window Inserts'],
       badge: 'Certified Partner',
     },
-    {
-      name: 'Wayne Dalton',
-      type: 'Custom Wood & Contemporary Aluminum',
-      description: 'Leading designs from modern glass door installations to insulated sectional commercial bay doors.',
-      features: ['TorqueMaster Plus Counterbalance', 'Flush Contemporary Panels', 'Custom Powdercoating', 'Thermal Efficiency'],
-      badge: 'Official Supplier',
-    },
-    {
-      name: 'Steel-Craft',
-      type: 'Engineered for Canadian Climates',
-      description: 'Proudly Canadian overhead doors built specifically to withstand severe coastal rains, snow, and freeze-thaw cycles.',
-      features: ['Weather-tight Seal Systems', 'Galvanized Steel Skins', 'High R-Value Core', 'Commercial Durability'],
-      badge: 'Canadian Made',
-    },
-    {
-      name: 'Garaga',
-      type: 'High-Performance Insulated Doors',
-      description: 'Uncompromising thermal standards that prevent cold mountain drafts from entering living spaces above the garage.',
-      features: ['Dual-lip Perimeter Weatherstripping', 'Cold-Break Technology', 'Commercial Cycle Springs', 'Lifetime Rust Warranty'],
-      badge: 'Top Rated',
-    },
+    // {
+    //   name: 'Wayne Dalton',
+    //   type: 'Custom Wood & Contemporary Aluminum',
+    //   description: 'Leading designs from modern glass door installations to insulated sectional commercial bay doors.',
+    //   features: ['TorqueMaster Plus Counterbalance', 'Flush Contemporary Panels', 'Custom Powdercoating', 'Thermal Efficiency'],
+    //   badge: 'Official Supplier',
+    // },
+    // {
+    //   name: 'Steel-Craft',
+    //   type: 'Engineered for Canadian Climates',
+    //   description: 'Proudly Canadian overhead doors built specifically to withstand severe coastal rains, snow, and freeze-thaw cycles.',
+    //   features: ['Weather-tight Seal Systems', 'Galvanized Steel Skins', 'High R-Value Core', 'Commercial Durability'],
+    //   badge: 'Canadian Made',
+    // },
+    // {
+    //   name: 'Garaga',
+    //   type: 'High-Performance Insulated Doors',
+    //   description: 'Uncompromising thermal standards that prevent cold mountain drafts from entering living spaces above the garage.',
+    //   features: ['Dual-lip Perimeter Weatherstripping', 'Cold-Break Technology', 'Commercial Cycle Springs', 'Lifetime Rust Warranty'],
+    //   badge: 'Top Rated',
+    // },
   ];
 
   return (

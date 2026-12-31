@@ -1,5 +1,10 @@
 import React from 'react';
 import { ArrowRight, Wrench, Shield, Zap, Sparkles, AlertTriangle } from 'lucide-react';
+import garageDoorInstallationImg from '../assets/garage-door-installation.jpg';
+import torsionSpringReplacementImg from '../assets/torsion-spring-replacement.jpg';
+import cableTrackReplacementImg from '../assets/cable-track-replacement.jpg';
+import panelReplacementImg from '../assets/panel-replacement.jpg';
+import emergencyDoorRepairImg from '../assets/emergency-door-repair.jpg';
 
 const services = [
   {
@@ -8,8 +13,7 @@ const services = [
     category: 'Residential & Commercial',
     description:
       'Full-service installation of modern architectural, carriage house, full-view glass, and commercial sectional doors engineered for beauty and weather endurance.',
-    image:
-      'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=80',
+    image: garageDoorInstallationImg,
     tag: 'Custom Fitted',
     icon: Sparkles,
   },
@@ -19,8 +23,7 @@ const services = [
     category: 'Essential Mechanics',
     description:
       'Safe, professional replacement of snapped high-tension torsion and extension springs using commercial-grade 20,000+ cycle rated components.',
-    image:
-      'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=80',
+    image: torsionSpringReplacementImg,
     tag: 'Same-Day Service',
     icon: Wrench,
   },
@@ -30,8 +33,7 @@ const services = [
     category: 'Precision Hardware',
     description:
       'Aircraft-grade galvanized steel cables and reinforced heavy-gauge track realignment to ensure whisper-quiet, balance-tested door movement.',
-    image:
-      'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80',
+    image: cableTrackReplacementImg,
     tag: 'Heavy-Duty',
     icon: Shield,
   },
@@ -41,8 +43,8 @@ const services = [
     category: 'Restoration',
     description:
       'Cost-effective single or multi-panel replacement for dented, cracked, or weather-damaged sections without needing to purchase an entire new door system.',
-    image:
-      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80',
+    image: panelReplacementImg,
+    aspectClass: 'aspect-video',
     tag: 'Exact Color Match',
     icon: Zap,
   },
@@ -52,8 +54,8 @@ const services = [
     category: 'Urgent Dispatch',
     description:
       'Immediate round-the-clock emergency assistance for doors off-track, jammed openers, vehicle trapped inside, or sudden commercial facility security breaches.',
-    image:
-      'https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=800&q=80',
+    image: emergencyDoorRepairImg,
+    aspectClass: 'aspect-video',
     tag: '24/7 Rapid Response',
     icon: AlertTriangle,
   },
@@ -87,24 +89,23 @@ const OurServicesGallery = () => {
                 className="group flex flex-col bg-slate-50 rounded-2xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-brand-500/30 transition-all duration-300 hover:-translate-y-1.5"
               >
                 {/* Photo Thumbnail */}
-                <div className="relative h-60 overflow-hidden">
+                <div className={`relative ${service.aspectClass || 'aspect-square'} w-full overflow-hidden bg-slate-100`}>
                   <img
                     src={service.image}
                     alt={service.title}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent opacity-80" />
                   <span className="absolute top-4 right-4 bg-white/90 backdrop-blur-md text-slate-900 text-xs font-bold px-3 py-1 rounded-full shadow-md">
                     {service.tag}
-                  </span>
-                  <span className="absolute bottom-3 left-4 text-xs font-semibold uppercase tracking-wider text-brand-300">
-                    {service.category}
                   </span>
                 </div>
 
                 {/* Card Body */}
                 <div className="p-6 flex-1 flex flex-col justify-between">
                   <div>
+                    <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-brand-600 mb-1.5">
+                      {service.category}
+                    </span>
                     <h3 className="text-xl font-bold text-slate-900 font-heading mb-2 group-hover:text-brand-600 transition-colors">
                       {service.title}
                     </h3>
@@ -134,24 +135,23 @@ const OurServicesGallery = () => {
                 className="group flex flex-col bg-slate-50 rounded-2xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-brand-500/30 transition-all duration-300 hover:-translate-y-1.5 lg:col-span-1 lg:last:col-span-2 lg:last:max-w-md lg:last:w-full lg:last:justify-self-start"
               >
                 {/* Photo Thumbnail */}
-                <div className="relative h-60 overflow-hidden">
+                <div className={`relative ${service.aspectClass || 'aspect-square'} w-full overflow-hidden bg-slate-100`}>
                   <img
                     src={service.image}
                     alt={service.title}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent opacity-80" />
                   <span className="absolute top-4 right-4 bg-white/90 backdrop-blur-md text-slate-900 text-xs font-bold px-3 py-1 rounded-full shadow-md">
                     {service.tag}
-                  </span>
-                  <span className="absolute bottom-3 left-4 text-xs font-semibold uppercase tracking-wider text-brand-300">
-                    {service.category}
                   </span>
                 </div>
 
                 {/* Card Body */}
                 <div className="p-6 flex-1 flex flex-col justify-between">
                   <div>
+                    <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-brand-600 mb-1.5">
+                      {service.category}
+                    </span>
                     <h3 className="text-xl font-bold text-slate-900 font-heading mb-2 group-hover:text-brand-600 transition-colors">
                       {service.title}
                     </h3>

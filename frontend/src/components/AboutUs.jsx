@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, CheckCircle2, ShieldCheck, Award, Users, ArrowRight } from 'lucide-react';
+import aboutUsGarageDoorImg from '../assets/about-us-garage-door.jpg';
 
 const AboutUs = () => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -15,8 +16,8 @@ const AboutUs = () => {
               {/* Main Image */}
               <div className="relative z-10 overflow-hidden rounded-2xl shadow-2xl border-4 border-white">
                 <img
-                  src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1000&q=80"
-                  alt="Peakdoors expert garage door technicians"
+                  src={aboutUsGarageDoorImg}
+                  alt="Modern black garage door installed by Peakdoors"
                   className="w-full h-[400px] sm:h-[480px] object-cover hover:scale-105 transition-transform duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
